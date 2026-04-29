@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiblioUniv - Ouvrage</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="bg-background">
+    <div class="d-flex min-vh-100">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar d-flex flex-column py-4">
+            <div class="px-4 mb-5">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary rounded-xl p-2.5 d-flex align-items-center justify-content-center shadow-lg"
+                        style="width: 44px; height: 44px;">
+                        <i data-lucide="library" class="text-white" style="width: 24px;"></i>
+                    </div>
+                    <span class="h4 mb-0 font-bold font-display text-white">BiblioUniv</span>
+                </div>
+            </div>
+
+            <nav class="flex-grow-1">
+                <ul class="list-unstyled">
+                    <li><a href="dashboard.html" class="nav-link"><i
+                                data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+                    <li><a href="etudiants.html" class="nav-link"><i data-lucide="users"></i><span>Étudiants</span></a>
+                    </li>
+                    <li><a href="ouvrages.html" class="nav-link active"><i
+                                data-lucide="book-open"></i><span>Ouvrage</span></a></li>
+                    <li><a href="emprunts.html" class="nav-link"><i data-lucide="arrow-left-right"></i><span>Prêts &
+                                Retours</span></a></li>
+                    <li class="px-3 mt-4 mb-2"><span
+                            class="text-xs text-slate-500 font-bold uppercase tracking-widest px-3">Analyst</span></li>
+                    <li><a href="requetes.html" class="nav-link"><i data-lucide="pie-chart"></i><span>Bilans &
+                                Stats</span></a></li>
+                    <li><a href="employes.html" class="nav-link"><i
+                                data-lucide="shield-check"></i><span>Administration</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <!-- Header -->
+            <header class="header justify-content-between">
+                <div class="d-flex align-items-center gap-4">
+                    <div class="d-flex flex-column">
+                        <h1 class="h4 mb-0 font-bold font-display text-slate-900">Ouvrage des Savoirs</h1>
+                        <p class="text-xs text-muted-foreground mb-0 font-medium">Indexation répartie UGB & UAD</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div
+                        class="d-flex align-items-center gap-3 px-4 py-2 bg-white rounded-2xl border border-slate-200 shadow-sm transition-all hover:border-blue-400">
+                        <i data-lucide="search" class="text-slate-400" style="width: 18px;"></i>
+                        <input type="text" id="btnSearchOuvrage"
+                            class="form-control form-control-sm border-0 bg-transparent p-0 font-bold text-slate-700 shadow-none"
+                            placeholder="Rechercher..." style="width: 160px;">
+                    </div>
+                    <button class="btn btn-primary-gradient d-flex align-items-center gap-2 px-4 shadow-lg"
+                        data-bs-toggle="modal" data-bs-target="#ouvrageModal" id="btnAddOuvrage">
+                        <i data-lucide="plus-circle" style="width: 18px;"></i>
+                        Nouveau Ouvrage
+                    </button>
+                    <div class="vr mx-2 bg-slate-200" style="height: 32px; width: 1.5px; opacity: 1;"></div>
+                    <button
+                        class="btn btn-ghost px-2 py-1 rounded-xl d-flex align-items-center gap-2 hover:bg-slate-50 transition-all">
+                        <div class="bg-indigo-600 rounded-lg p-1.5 text-white font-bold text-xs" id="userInitial">SA
+                        </div>
+                        <div class="text-start d-none d-md-block">
+                            <p id="userName" class="text-xs font-bold mb-0 leading-tight">Utilisateur</p>
+                            <p id="userRole" class="text-xs text-muted-foreground mb-0">Rôle</p>
+                        </div>
+                    </button>
+                    <div class="vr mx-2 bg-slate-200" style="height: 32px; width: 1.5px; opacity: 1;"></div>
+                    <button
+                        class="btn btn-ghost p-2.5 rounded-xl border border-slate-200 bg-white shadow-sm hover:bg-red-50 hover:text-red-600 hover:border-red-100 transition-all btn-logout"
+                        title="Déconnexion">
+                        <i data-lucide="log-out" style="width: 20px;"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="p-4 p-xl-5">
+                <div class="animate-slide-up">
+                    <div class="table-container">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-5">Ouvrage</th>
+                                    <th>Éditeur / Année</th>
+                                    <th>Domaine</th>
+                                    <th>État Stock</th>
+                                    <th>Localisation</th>
+                                    <th class="text-end pe-5">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ouvrageTableBody">
+                                <!-- JS Inject -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Ouvrage -->
+    <div class="modal fade" id="ouvrageModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow- rounded-3xl overflow-hidden">
+                <div class="modal-header border-0 p-4 bg-slate-50">
+                    <h5 class="modal-title font-display font-bold text-slate-900" id="ouvrageModalLabel">Fiche Ouvrage
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 p-lg-5">
+                    <form id="ouvrageForm">
+                        <input type="hidden" id="ouvrageId">
+                        <div class="mb-4">
+                            <label class="form-label text-xs font-bold text-slate-500 uppercase tracking-widest">Titre
+                                de l'oeuvre</label>
+                            <input type="text" id="ouvrageTitre" class="form-control"
+                                placeholder="Ex: L'art de la guerre" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-xs font-bold text-slate-500 uppercase tracking-widest">Auteur
+                                référencé</label>
+                            <select id="ouvrageAut" class="form-control">
+                                <!-- JS Inject -->
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-7 mb-4">
+                                <label
+                                    class="form-label text-xs font-bold text-slate-500 uppercase tracking-widest">Éditeur</label>
+                                <input type="text" id="ouvrageEditeur" class="form-control" required>
+                            </div>
+                            <div class="col-md-5 mb-4">
+                                <label
+                                    class="form-label text-xs font-bold text-slate-500 uppercase tracking-widest">Année</label>
+                                <input type="number" id="ouvrageAnnee" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-7 mb-4">
+                                <label
+                                    class="form-label text-xs font-bold text-slate-500 uppercase tracking-widest">Catégorie</label>
+                                <input type="text" id="ouvrageDomaine" class="form-control"
+                                    placeholder="Physique, IT..." required>
+                            </div>
+                            <div class="col-md-5 mb-4">
+                                <label
+                                    class="form-label text-xs font-bold text-slate-500 uppercase tracking-widest">Quantité</label>
+                                <input type="number" id="ouvrageStock" class="form-control" required>
+                            </div>
+                        </div>
+                        <div id="univSelectContainer">
+                            <label
+                                class="form-label text-xs font-bold text-slate-500 uppercase tracking-widest">Bibliothèque
+                                de Gestion</label>
+                            <select id="ouvrageSite" class="form-control">
+                                <option value="UGB">UGB Gaston Berger</option>
+                                <option value="UAD">UAD Alioune Diop</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 p-4 bg-slate-50">
+                    <button type="button" class="btn btn-ghost px-4 font-bold text-slate-500"
+                        data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary-gradient px-5 shadow-lg"
+                        id="btnSaveOuvrage">Valider</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../assets/js/data-service.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            const univ = localStorage.getItem('selectedUniv') || 'ALL';
+            const tableBody = document.getElementById('ouvrageTableBody');
+
+            // Fill Authors Select
+            const autSelect = document.getElementById('ouvrageAut');
+            let currentAuthors = [];
+            let currentBooks = [];
+
+            try {
+                currentAuthors = await window.DataService.getAuthors();
+                autSelect.innerHTML = currentAuthors.map(a => `<option value="${a.id}">${a.nom}</option>`).join('');
+            } catch (e) {
+                console.error("Error loading authors", e);
+            }
+
+            function getAuthorName(id) {
+                return currentAuthors.find(x => x.id === id)?.nom || 'Anonyme';
+            }
+
+            async function renderTable() {
+                try {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-5">Chargement...</td></tr>';
+                    currentBooks = await window.DataService.getBooks();
+                    const filtered = currentBooks.filter(o => univ === 'ALL' || o.site === univ);
+
+                    if (filtered.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-5">Aucun ouvrage trouvé.</td></tr>';
+                        return;
+                    }
+
+                    tableBody.innerHTML = filtered.map(o => `
+                        <tr>
+                            <td class="ps-5">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="bg-slate-100 text-slate-600 rounded-xl d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
+                                        <i data-lucide="book" style="width: 20px;"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-slate-900">${o.titre}</div>
+                                        <div class="text-xs text-blue-600 font-bold">${o.editeur}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="text-sm font-semibold text-slate-700">${o.editeur}</span> <span class="text-xs text-slate-400">(${o.annee})</span></td>
+                            <td><span class="badge bg-slate-100 text-black border border-slate-200 uppercase tracking-widest text-[10px] py-1 px-2 font-bold">${o.domaine}</span></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="w-2.5 h-2.5 rounded-full ${o.stock > 0 ? 'bg-emerald-500' : 'bg-destructive'}"></div>
+                                    <span class="text-sm font-bold ${o.stock > 0 ? 'text-slate-700' : 'text-destructive'}">${o.stock} dispo.</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="university-badge ${o.site === 'UGB' ? 'badge-ugb' : 'badge-uad'}">
+                                    ${o.site}
+                                </div>
+                            </td>
+                            <td class="pe-5 text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <button class="btn btn-ghost p-2 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 btn-edit" data-id="${o.id}"><i data-lucide="edit-3" style="width:18px"></i></button>
+                                    <button class="btn btn-ghost p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 btn-delete" data-id="${o.id}"><i data-lucide="trash-2" style="width:18px"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                    lucide.createIcons();
+                    setupActionButtons();
+                } catch (error) {
+                    console.error(error);
+                    tableBody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-danger">Erreur: ${error.message}</td></tr>`;
+                }
+            }
+
+            function setupActionButtons() {
+                document.querySelectorAll('.btn-edit').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const o = currentBooks.find(x => x.id == this.dataset.id);
+                        if (!o) return;
+                        document.getElementById('ouvrageModalLabel').textContent = "Modifier l'ouvrage";
+                        document.getElementById('ouvrageId').value = o.id;
+                        document.getElementById('ouvrageTitre').value = o.titre;
+                        document.getElementById('ouvrageAut').value = o.idAut;
+                        document.getElementById('ouvrageEditeur').value = o.editeur;
+                        document.getElementById('ouvrageAnnee').value = o.annee;
+                        document.getElementById('ouvrageDomaine').value = o.domaine;
+                        document.getElementById('ouvrageStock').value = o.stock;
+                        document.getElementById('ouvrageSite').value = o.site;
+                        new bootstrap.Modal('#ouvrageModal').show();
+                    });
+                });
+
+                document.querySelectorAll('.btn-delete').forEach(btn => {
+                    btn.addEventListener('click', async function () {
+                        const o = currentBooks.find(x => x.id == this.dataset.id);
+                        if (confirm(`Confirmez-vous la suppression de l'ouvrage "${o ? o.titre : '...'}" ?`)) {
+                            try {
+                                await window.DataService.deleteBook(this.dataset.id);
+                                showToast("L'ouvrage a été retiré.");
+                                await renderTable();
+                            } catch (e) {
+                                showToast(e.message, 'error');
+                            }
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('btnAddOuvrage').addEventListener('click', function () {
+                document.getElementById('ouvrageModalLabel').textContent = "Fiche Ouvrage";
+                document.getElementById('ouvrageForm').reset();
+                document.getElementById('ouvrageId').value = "";
+                if (univ !== 'ALL') document.getElementById('ouvrageSite').value = univ;
+            });
+
+            document.getElementById('btnSaveOuvrage').addEventListener('click', async function () {
+                const id = document.getElementById('ouvrageId').value;
+                const titre = document.getElementById('ouvrageTitre').value;
+                const idAut = document.getElementById('ouvrageAut').value;
+                const editeur = document.getElementById('ouvrageEditeur').value;
+                const annee = document.getElementById('ouvrageAnnee').value;
+                const domaine = document.getElementById('ouvrageDomaine').value;
+                const stock = document.getElementById('ouvrageStock').value;
+                const site = document.getElementById('ouvrageSite').value;
+
+                if (!titre || !editeur || !annee || !domaine || stock === '') {
+                    showToast("Tous les champs sont requis.", 'error');
+                    return;
+                }
+
+                const bookData = {
+                    id, titre, idAut, editeur,
+                    annee: parseInt(annee), domaine,
+                    stock: parseInt(stock), site
+                };
+
+                const btn = this;
+                try {
+                    btn.disabled = true;
+                    btn.textContent = "Validation...";
+                    await window.DataService.saveBook(bookData);
+                    showToast(id ? "L'ouvrage a été mis à jour." : "Nouveau Ouvrage ajouté au Ouvrage.");
+                    bootstrap.Modal.getInstance(document.getElementById('ouvrageModal')).hide();
+                    await renderTable();
+                } catch (e) {
+                    showToast(e.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "Valider";
+                }
+            });
+
+            await renderTable();
+        });
+    </script>
+</body>
+
+</html>

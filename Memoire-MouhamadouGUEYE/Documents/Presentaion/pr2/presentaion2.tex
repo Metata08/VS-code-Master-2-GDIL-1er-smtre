@@ -1,0 +1,391 @@
+\documentclass[10pt]{beamer}
+% aspectratio=169 pour un format écran large, retirez-le si besoin
+
+% =====================
+% CONFIGURATION ET PACKAGES
+% =====================
+\usetheme{CambridgeUS}
+\usecolortheme{default}
+
+% Couleurs (rouge sombre)
+% === Forcer un contraste élevé ===
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{frametitle}{fg=darkred}
+\setbeamercolor{title}{fg=white,bg=darkred}
+\setbeamercolor{block title}{fg=white,bg=darkred}
+\setbeamercolor{block body}{fg=black,bg=red!5!white}
+
+% === Éviter les débordements verticaux ===
+\setbeamersize{text margin left=0.8cm, text margin right=0.8cm}
+\setbeamertemplate{navigation symbols}{} % optionnel
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, raster}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shadows,shapes,shapes.geometric,trees}
+
+% Boîte personnalisée
+\newtcolorbox{summarybox}[1][]{
+    enhanced,
+    colback=red!5!white,
+    colframe=darkred,
+    fonttitle=\bfseries,
+    title=#1,
+    drop shadow,
+    rounded corners,
+    width=\textwidth,      % important
+    before skip=2pt,
+    after skip=2pt
+}
+
+% =====================
+% INFORMATIONS
+% =====================
+\title[VLM]{Modèles Vision-Langage (VLM)}
+\subtitle{État de l'art, architectures et applications}
+\author[M. GUEYE]{\textbf{Mouhamadou GUEYE}}
+\institute[UGB]{
+    \vspace{0.2cm}
+    \textbf{\color{darkred}Université Gaston Berger de Saint-Louis}\\
+    \vspace{0.1cm}
+    % Logo – commentez si fichier absent
+    \includegraphics[height=1.2cm]{logo_UGB-Photoroom.png} \\
+    \vspace{0.1cm}
+    UFR de Sciences Appliquées et Technologie \\
+    Master II Informatique -- Gestion de Données et Génie Logiciel (GDIL)
+}
+\date{2024 -- 2025}
+
+% =====================
+% DÉBUT
+% =====================
+\begin{document}
+
+% Titre
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Plan
+\begin{frame}{Plan de la présentation}
+    \tableofcontents[hideallsubsections]
+\end{frame}
+
+% =====================
+\section{Introduction : que sont les VLM ?}
+% =====================
+
+\begin{frame}{Définition et principes généraux}
+    \begin{block}{Modèle Vision-Langage (VLM)}
+        Système d'IA \textbf{multimodal} qui fusionne vision par ordinateur et traitement automatique du langage naturel (NLP). Il apprend à \textbf{mapper} les relations entre texte et images/vidéos dans un espace de représentation partagé.
+    \end{block}
+
+    \textbf{Ce qu'ils permettent :}
+    \begin{itemize}
+        \item Générer du texte à partir d'images (légendes, répondre à des questions)
+        \item Comprendre une requête en langage naturel dans un contexte visuel
+        \item Réaliser des tâches variées :  recherche d'images, segmentation, détection d'objets
+    \end{itemize}
+    
+    
+    \begin{summarybox}[Exemples :]
+        CLIP (OpenAI), BLIP (Salesforce), GPT-4o, Gemini 2.0, LLaVA.
+    \end{summarybox}
+\end{frame}
+
+\begin{frame}{Composants clés d'un VLM}
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Encodeur de langage}
+                \begin{itemize}
+                    \item Capture la sémantique et le contexte des mots.
+                    \item Génère des \textbf{plongements textuels}.
+                    \item Architecture \textbf{Transformeur} (BERT, GPT).
+                    \item Mécanisme d'\textbf{auto-attention}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Encodeur de vision}
+                \begin{itemize}
+                    \item Extrait propriétés visuelles (couleurs, formes, textures).
+                    \item Génère des \textbf{plongements visuels}.
+                    \item Moderne : \textbf{Vision Transformer (ViT)} – découpage en patches.
+                    \item Auto-attention sur les patches.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    \begin{summarybox}[Objectif d'entraînement]
+        Aligner les deux espaces de plongement pour que les représentations sémantiquement proches soient proches géométriquement.
+    \end{summarybox}
+\end{frame}
+
+\begin{frame}{Méthodologies d'entraînement des VLM}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{lp{5cm}}
+            \toprule
+            \textbf{Méthode} & \textbf{Principe} \\
+            \midrule
+            Apprentissage contrastif & Minimiser distance image-texte correspondant, maximiser pour paires non appariées. \\
+            Masquage & Prédire tokens ou patches masqués (MLM, MIM). \\
+            Entraînement génératif & Générer image→texte ou texte→image. \\
+            Modèles pré-entraînés & Réutiliser LLM et ViT gelés + projecteur. \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+    \begin{exampleblock}{Exemples}
+        CLIP (contrastif), FLAVA (masquage), DALL-E (génératif), LLaVA (pré-entraînés).
+    \end{exampleblock}
+\end{frame}
+
+% =====================
+\section{CLIP : l'alignement contrastif}
+% =====================
+
+\begin{frame}{CLIP (OpenAI) – Principes}
+    \begin{itemize}
+        \item \textbf{400 millions} de paires image-texte collectées sur le web.
+        \item Architecture à \textbf{double encodeur} : ViT pour l'image, Transformer pour le texte.
+        \item Apprentissage \textbf{contrastif} : similarité cosinus entre embeddings image et texte.
+    \end{itemize}
+    
+    \centering
+    % Placeholder pour schéma CLIP
+    \vspace{0.2cm}
+    \includegraphics[width=0.7\textwidth]{clip_diagram.png} % à remplacer par votre image
+    
+    \begin{summarybox}[Point fort majeur]
+        \textbf{Classification zero-shot} : reconnaître des catégories jamais vues pendant l'entraînement, simplement en comparant l'image à des noms de classes textuels.
+    \end{summarybox}
+\end{frame}
+
+\begin{frame}{CLIP – Performances et limites}
+    \begin{block}{Résultats clés}
+        \begin{itemize}
+            \item Sur ImageNet zero-shot : \textbf{76,2\%} de précision (équivalent à un ResNet50 supervisé).
+            \item En télédétection : utilisation de labels hiérarchiques améliore la précision de \textbf{2,5\%}.
+        \end{itemize}
+    \end{block}
+    
+    \begin{alertblock}{Limites}
+        \begin{itemize}
+            \item Modèle \textbf{encodeur uniquement} : ne peut pas générer de texte.
+            \item Sensible au \textbf{bruit} des données web (paires mal associées).
+            \item Pas de compréhension fine des relations spatiales complexes.
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+% =====================
+\section{BLIP : unification et bootstrapping}
+% =====================
+
+\begin{frame}{BLIP (Salesforce) – Architecture MED}
+    \begin{itemize}
+        \item Conçu pour unifier \textbf{compréhension} et \textbf{génération}.
+        \item Architecture \textbf{MED (Multimodal Mixture of Encoder-Decoder)} : trois modes.
+    \end{itemize}
+    
+    \begin{columns}[t]
+        \begin{column}{0.32\textwidth}
+            \textbf{Encodeur unimodal}\\
+            Traite séparément image et texte.
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \textbf{Encodeur guidé}\\
+            Cross-attention pour fusionner.
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \textbf{Décodeur guidé}\\
+            Attention causale pour générer.
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    \begin{summarybox}[Partage de paramètres]
+        Cross-attention et FFN partagées entre encodeur et décodeur ; self-attention non partagée pour éviter le conflit d'objectifs (bidirectionnel vs causal).
+    \end{summarybox}
+\end{frame}
+
+\begin{frame}{CapFilt : purifier les données web}
+    \begin{center}
+        \textbf{Processus en deux étapes :}
+    \end{center}
+    \begin{enumerate}
+        \item \textbf{Captioner} : génère des légendes synthétiques pour les images web bruitées.
+        \item \textbf{Filter} : supprime les paires (web et synthétiques) mal alignées via un score Image-Text Matching (ITM).
+    \end{enumerate}
+    
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{lcc}
+            \toprule
+            \textbf{Méthode de décodage} & \textbf{Bruit résiduel} & \textbf{Impact} \\
+            \midrule
+            Beam Search & 19\% & Légendes sûres mais redondantes \\
+            Nucleus Sampling & 25\% & Légendes diverses et robustes \\
+            \bottomrule
+        \end{tabular}
+        \caption{Influence du décodage sur la qualité du bootstrapping}
+    \end{table}
+\end{frame}
+
+\begin{frame}{BLIP-2 et SatBLIP}
+    \begin{block}{BLIP-2 : efficacité computationnelle}
+        \begin{itemize}
+            \item Modèles de vision (ViT) et de langage (LLM) \textbf{gelés}.
+            \item \textbf{Q-Former} : module léger qui extrait les caractéristiques visuelles pertinentes pour le LLM.
+            \item Évite l'oubli catastrophique et réduit les coûts.
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{SatBLIP : adaptation à la télédétection}
+        \begin{itemize}
+            \item Descriptions structurées (type de toit, largeur des routes) générées par GPT-4o.
+            \item Prédiction de l'indice de vulnérabilité sociale (SVI) en milieu rural.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% =====================
+\section{Architectures hybrides pour la segmentation}
+% =====================
+
+\begin{frame}{TransUNet et Swin-Unet}
+    \begin{summarybox}[Principe]
+        Combiner la puissance des Transformers pour le contexte global avec la précision spatiale des décodeurs CNN.
+    \end{summarybox}
+    
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \textbf{TransUNet}\\
+            Encodeur ViT + décodeur CNN.\\
+            Supérieur aux CNN purs sur Synapse multi-organes.
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Swin-Unet}\\
+            Encodeur Swin Transformer (hiérarchique, complexité linéaire) + skip connections.
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    \begin{block}{Intérêt pour notre cas (bilharziose)}
+        Distinguer eau stagnante vs courante – nécessite une attention aux dépendances à longue portée (contexte environnemental global).
+    \end{block}
+\end{frame}
+
+% =====================
+\section{Applications sectorielles}
+% =====================
+
+\begin{frame}{Santé publique : cartographie des risques de bilharziose}
+    \begin{itemize}
+        \item \textbf{Contexte} : bassin du fleuve Sénégal .
+        \item \textbf{Objectif} : segmentation de la végétation aquatique (habitat des mollusques hôtes).
+        \item \textbf{Avantage des VLM/hybrides} : capture des contextes globaux, meilleure distinction eau stagnante/courante.
+    \end{itemize}
+    
+    \begin{exampleblock}{Autre exemple}
+        Helminthiases en Thaïlande : CNN + ANN pour générer des cartes de risque spatial à partir d'images satellite.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Télédétection et intelligence environnementale}
+    \begin{itemize}
+        \item \textbf{IBM Environmental Intelligence Suite (EIS)} : corrélation données satellites + qualité de l'air + propagation COVID-19.
+        \item \textbf{Prithvi-EO 2.0} (NASA/IBM) : modèle de fondation géospatial sur 7 ans d'imagerie multispectrale HLS. Utilise des plongements spatio-temporels 3D.
+    \end{itemize}
+    
+    \begin{summarybox}[Potentiel]
+        Les VLM permettent une classification "open-vocabulary" en télédétection, réduisant le besoin d'étiquetage manuel.
+    \end{summarybox}
+\end{frame}
+
+% =====================
+\section{Défis et perspectives}
+% =====================
+
+\begin{frame}{Limites actuelles des VLM}
+    \begin{alertblock}{Défis majeurs}
+        \begin{itemize}
+            \item \textbf{Biais} : amplification des stéréotypes des données web.
+            \item \textbf{Hallucinations} : génération d'informations factuellement incorrectes.
+            \item \textbf{Coût computationnel} : entraînement et inférence lourds.
+            \item \textbf{Généralisation} : difficulté à s'adapter à des distributions de données très différentes.
+            \item \textbf{Oubli catastrophique} lors du fine-tuning.
+        \end{itemize}
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Perspectives de recherche}
+    \begin{itemize}
+        \item \textbf{Apprentissage auto-supervisé} : MAE (Masked Autoencoder) pour exploiter données non étiquetées en télédétection.
+        \item \textbf{Compression d'embeddings} : projet Embed2Scale pour réduire la latence des transferts satellite-sol.
+        \item \textbf{Modèles de fondation géospatiaux} : généralisation multi-tâches (Prithvi-EO, Clay).
+        \item \textbf{Raisonnement multimodal avancé} : intégration de chaînes de pensée visuelles.
+    \end{itemize}
+    
+    \begin{summarybox}[Feuille de route pour le mémoire]
+        Évaluer TransUNet/Swin-Unet avec fine-tuning sur images locales, puis explorer l'apport d'un alignement textuel (CLIP) pour améliorer la robustesse de la segmentation de végétation aquatique.
+    \end{summarybox}
+\end{frame}
+
+% =====================
+\section{Conclusion}
+% =====================
+
+\begin{frame}{Conclusion}
+    \begin{itemize}
+        \item Les \textbf{VLM} (CLIP, BLIP, hybrides) unissent vision et langage, surpassant les approches unimodales.
+        \item \textbf{CLIP} : alignement contrastif puissant, zero-shot, mais sans génération.
+        \item \textbf{BLIP} : architecture MED + CapFilt, unifie compréhension et génération, améliore la qualité des données.
+        \item \textbf{TransUNet / Swin-Unet} : hybrides performants pour la segmentation contextuelle.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \begin{summarybox}[Message clé]
+        Pour la cartographie environnementale (bilharziose), les modèles hybrides enrichis d'alignement textuel constituent la voie la plus prometteuse.
+    \end{summarybox}
+    
+    \vspace{0.3cm}
+    \centering
+    \textbf{\large \textcolor{darkred}{Merci de votre attention – Jërëjëf !}}
+\end{frame}
+
+% =====================
+\section{Références}
+% =====================
+
+\begin{frame}{Références principales}
+    \begin{thebibliography}{99}
+        \bibitem{ibm} IBM. (2025). \textit{Qu'est-ce qu'un modèle vision-langage (VLM) ?} IBM Think.
+        
+        \bibitem{clip} Radford, A., et al. (2021). \textit{Learning Transferable Visual Models From Natural Language Supervision}. ICML.
+        
+        \bibitem{blip} Li, J., et al. (2022). \textit{BLIP: Bootstrapping Language-Image Pre-training for Unified Vision-Language Understanding and Generation}. ICML.
+        
+        \bibitem{blip2} Li, J., et al. (2023). \textit{BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models}. ICML.
+        
+        \bibitem{satblip} SatBLIP: \textit{Context Understanding and Feature Identification from Satellite Imagery with Vision-Language Learning} (arXiv).
+        
+        \bibitem{transunet} Chen, J., et al. (2021). \textit{TransUNet: Transformers Make Strong Encoders for Medical Image Segmentation}. arXiv.
+        
+        \bibitem{prithvi} Prithvi-EO 2.0 (NASA/IBM) – Modèle de fondation géospatial ouvert, AGU 2025.
+    \end{thebibliography}
+\end{frame}
+
+\end{document}

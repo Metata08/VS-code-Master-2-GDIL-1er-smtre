@@ -1,0 +1,221 @@
+% \documentclass[10pt,a4paper]{abstbook}
+\documentclass[10pt, a4paper, oldfontcommands]{memoir}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage{mlmodern}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel} % Adapté pour le français
+
+% --- Mise en page (Layout) ---
+% memoir permet de définir les marges très précisément
+\setlrmarginsandblock{3cm}{2.5cm}{*} % {Marge intérieure}{Marge extérieure}{ratio}
+\setulmarginsandblock{3cm}{3cm}{*}   % {Haut}{Bas}{ratio}
+\checkandfixthelayout                % Toujours appeler ceci après avoir changé le layout
+
+% --- Style des chapitres ---
+% Il existe de nombreux styles intégrés : demo, bianchi, bringhurst, chappell, etc.
+\chapterstyle{madsen} 
+
+% --- Style des pages (en-têtes et pieds de page) ---
+\makepagestyle{monstyle}
+\makeevenhead{monstyle}{\thepage}{}{\itshape\leftmark}
+\makeoddhead{monstyle}{\itshape\rightmark}{}{\thepage}
+\pagestyle{monstyle}
+
+
+\title{Avancées de l'épidémiologie environnementale grâce aux Vision Transformers \\ et aux architectures multimodales : \\
+Analyse technique de la cartographie des risques de bilharziose \\ dans le bassin du fleuve Sénégal}
+\author{Mouhamadou Gueye}
+\date{}
+
+\begin{document}
+\maketitle
+
+L'intégration de la vision par ordinateur avancée et de l'apprentissage multimodal dans l'épidémiologie environnementale représente une avancée cruciale pour les initiatives de santé publique dans les pays du Sud. Pour des chercheurs comme Mouhamadou à l'Université Gaston Berger, le défi de cartographier le risque de bilharziose dans le nord du Sénégal n'est pas simplement une tâche de classification d'images, mais un problème complexe de raisonnement spatial écologique. La bilharziose, une maladie parasitaire causée par des trématodes du genre \textit{Schistosoma}, reste une menace persistante dans le bassin du fleuve Sénégal en raison de la prolifération de mollusques hôtes intermédiaires dans des habitats aquatiques spécifiques. La difficulté fondamentale dans la gestion de cette maladie réside dans le taux rapide de réinfection ; même lorsque les populations sont traitées avec du praziquantel, l'exposition continue aux sources d'eau contaminées rend l'intervention médicale temporaire. Par conséquent, le développement de modèles prédictifs capables d'identifier les zones à haut risque grâce à l'analyse d'images satellite et drone est essentiel pour des stratégies de prévention durables. Ce rapport fournit une analyse technique complète du Vision Transformer (ViT) et des modèles vision-langage (VLM), explorant leurs fondements architecturaux, leur évolution historique et leur application pratique à la prédiction spatiale des sites de contamination parasitaire.
+
+\section*{L'évolution historique des architectures de vision : des convolutions à l'attention globale}
+
+L'histoire de la vision par ordinateur est définie par le raffinement progressif des biais inductifs -- des hypothèses intégrées sur la nature des données qui permettent aux modèles d'apprendre plus efficacement à partir d'échantillons limités. Pendant des décennies, le paradigme dominant était centré sur le réseau de neurones convolutif (CNN), qui a révolutionné le domaine en intégrant la localité spatiale et l'équivariance à la translation dans l'architecture du modèle. [1, 2] La philosophie CNN suppose que les pixels voisins sont fortement corrélés et que les caractéristiques visuelles, telles que les bords ou les textures, doivent être reconnaissables quelle que soit leur position dans une image. Cette approche hiérarchique, commençant par des caractéristiques locales dans les premières couches et construisant des représentations globales d'objets dans les couches plus profondes, s'est avérée très efficace pour des tâches comme la classification et la segmentation d'images. [3, 4]
+
+Cependant, l'année 2017 a marqué un changement sismique avec l'introduction de l'architecture Transformer dans le domaine du traitement du langage naturel (NLP). L'article fondateur « Attention is All You Need » a remplacé la récurrence et la convolution par le mécanisme d'auto-attention, permettant aux modèles de pondérer l'importance de n'importe quelle partie d'une séquence d'entrée par rapport à toute autre partie, indépendamment de leur distance. [5, 6] Alors que les Transformers sont rapidement devenus la norme pour le texte, leur application à la vision a d'abord été entravée par la complexité quadratique de l'auto-attention au niveau des pixels. Les premières tentatives pour combler cet écart impliquaient des modèles hybrides combinant des extracteurs de caractéristiques CNN avec des couches Transformer, ou appliquant l'attention uniquement à de petits voisinages de pixels locaux. [7]
+
+La percée décisive a eu lieu en 2020 avec la publication de « An Image is Worth 16x16 Words » par Dosovitskiy et al. Cette recherche a introduit le Vision Transformer (ViT), démontrant qu'un encodeur Transformer pur pouvait atteindre des résultats de pointe en reconnaissance d'images s'il était entraîné sur des ensembles de données suffisamment grands. [8, 9] En traitant les images comme des séquences de patches plutôt que comme des grilles de pixels, le ViT a remis en question la nécessité des biais inductifs spécifiques aux images. Les innovations ultérieures se sont concentrées sur l'amélioration de l'efficacité des données et du coût de calcul des ViT. En 2021, le Swin Transformer a introduit une structure hiérarchique avec des fenêtres décalées, rendant les Transformers plus adaptés aux tâches de prédiction dense comme la segmentation sémantique. [10, 11] En 2022, le Masked Autoencoder (MAE) a fourni une voie pour le pré-entraînement auto-supervisé, permettant aux modèles d'apprendre des représentations visuelles robustes en reconstruisant les patches d'image manquants. [8, 12] Ces jalons ont ouvert la voie aux modèles vision-langage (VLM) modernes comme CLIP, qui alignent les plongements visuels et textuels pour permettre un raisonnement zero-shot dans divers domaines environnementaux et médicaux. [13, 14, 15]
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lp{3cm}p{3cm}p{3cm}p{3cm}}
+\toprule
+\textbf{Époque} & \textbf{Architecture principale} & \textbf{Mécanisme central} & \textbf{Avantage clé} & \textbf{Limite} \\
+\midrule
+Pré-2012 & Artisanale (SIFT, HOG) & Ingénierie manuelle des caractéristiques & Interprétabilité & Passage à l'échelle difficile ; spécifique à la tâche \\
+2012-2020 & CNN (ResNet, U-Net) & Couches convolutives & Efficacité des données ; biais local & Champ récepteur local ; rigide \\
+2020-2021 & Vision Transformer (ViT) & Auto-attention globale & Évolutivité ; contexte global & Gourmand en données ; coût quadratique \\
+2021-Présent & Hybride/Swin/CLIP & Attention par fenêtres ; VLM & Efficacité ; multimodal & Régimes de fine-tuning complexes \\
+\bottomrule
+\end{tabular}
+\caption{Évolution historique des architectures de vision.}
+\end{table}
+
+\section*{Définition conceptuelle : réimaginer les images comme des séquences}
+
+Le fondement conceptuel du Vision Transformer réside dans la décision radicale de traiter une image comme une séquence de « tokens », reflétant la façon dont un Transformer traite une phrase comme une séquence de mots. [5, 9] Dans le contexte du NLP, une phrase est une séquence 1D où la position relative des mots détermine le sens. En revanche, une image est une grille 2D de pixels. Pour concilier cette différence, le ViT décompose l'image 2D en une série de patches de taille fixe. [8, 16] Ce processus de « patchification » aplatit essentiellement la structure spatiale 2D en une séquence 1D que l'encodeur Transformer peut digérer.
+
+Une distinction conceptuelle critique entre les architectures ViT et CNN est la nature de leurs champs réceptifs. Dans un CNN, le champ réceptif croît linéairement avec la profondeur ; un neurone unique dans la première couche ne « voit » qu'un petit patch de pixels, et ce n'est que dans les dernières couches que le modèle intègre des informations provenant de l'ensemble de l'image. [2, 3] Dans un ViT, le mécanisme d'auto-attention fournit un champ réceptif global dès la première couche. Chaque patch peut interagir avec tous les autres patches de l'image, permettant au modèle de capturer immédiatement les dépendances à longue portée et les relations contextuelles globales. [2, 17]
+
+\section*{Applications à la cartographie de la bilharziose dans le bassin du fleuve Sénégal}
+
+Dans ces études, l'architecture U-Net a été utilisée pour effectuer une segmentation sémantique de la végétation aquatique. [19] Le modèle s'est avéré significativement plus précis que les méthodes traditionnelles d'apprentissage automatique comme Random Forest, qui nécessitent des caractéristiques de texture conçues manuellement. [19] Un résultat clé a été que l'U-Net basé sur CNN pouvait produire une carte de segmentation en quelques minutes, alors que la cartographie manuelle prendrait des centaines d'heures de travail humain. [19]
+
+Cependant, la transition vers des modèles hybrides comme TransUNet ou SwinUNet offre le potentiel de réduire davantage les faux positifs. En cartographie environnementale, la « confusion spatiale » se produit lorsque des classes sémantiquement adjacentes (par exemple, végétation urbaine vs végétation riveraine) se ressemblent. [32] L'attention globale d'un Transformer aide le modèle à les distinguer en considérant le contexte paysager plus large — comme si la végétation se trouve dans un canal d'irrigation stagnant ou dans une section de rivière en mouvement. [13, 20]
+
+\subsection*{Prévention et impact sur la santé publique}
+
+La valeur ultime de ces modèles est préventive. En fournissant des « cartes de risque dynamiques » qui suivent la croissance saisonnière de la végétation favorable aux mollusques, les autorités sanitaires locales peuvent :
+\begin{itemize}
+    \item \textbf{Cibler les interventions environnementales :} Concentrer les efforts d'enlèvement de la végétation sur les berges spécifiques présentant le risque le plus élevé. [18, 19]
+    \item \textbf{Prioriser la sensibilisation :} Diriger les cliniques mobiles et l'administration massive de médicaments (MDA) vers les villages adjacents aux nouveaux points chauds identifiés. [18, 37]
+    \item \textbf{Améliorer l'efficacité :} Réduire le coût de la surveillance de vastes zones du fleuve Sénégal en utilisant des « satellites alimentés par l'IA » pour guider les équipes de terrain humaines là où elles sont le plus nécessaires. [18, 36]
+\end{itemize}
+
+\section*{Analyse empirique et théorique des performances}
+
+Le choix entre ResNet, ViT et les modèles hybrides est régi par un compromis fondamental entre le budget de calcul et la disponibilité des données. Les études empiriques comparant ces architectures sur des benchmarks médicaux et de télédétection fournissent des indications claires pour la recherche.
+
+\subsection*{Comparaison ViT vs ResNet}
+
+Dans les études contrôlées de performance par rapport au calcul, les Vision Transformers surpassent généralement les ResNets une fois que le budget d'entraînement dépasse un certain seuil. [17] Par exemple, un modèle ViT-Large/16 atteint une précision similaire ou meilleure qu'un ResNet de pointe tout en nécessitant substantiellement moins de ressources de calcul pendant le pré-entraînement. [4, 17] Cette efficacité provient de la capacité du Transformer à paralléliser les calculs d'auto-attention sur de grands clusters de GPU ou TPU plus efficacement que la nature séquentielle des convolutions profondes.
+
+Sur le benchmark de segmentation multi-organes Synapse — une référence pour tester les modèles de segmentation — TransUNet a obtenu un coefficient de Dice (DSC) moyen significativement plus élevé que les architectures CNN pures. [38] Ce résultat met en évidence la capacité du modèle à « voir » la relation entre différents organes, ce qui est analogue à « voir » la relation entre différents plans d'eau et types de végétation dans le nord du Sénégal. [30, 38]
+
+\subsection*{Robustesse au changement de domaine et à l'occlusion}
+
+Un problème courant en surveillance environnementale est le « changement de domaine » — le modèle peut bien performer sur des images de 2024 mais échouer sur des images de 2025 en raison de changements dans les niveaux d'eau ou les capteurs de caméra. [4, 39] La recherche suggère qu'un pré-entraînement sur des ensembles de données plus vastes comme ImageNet-21k produit des modèles « plus génériques » qui se transfèrent mieux à de nouveaux domaines. [4] De plus, les ViT sont plus robustes aux occlusions ; si une partie d'une berge est cachée par un nuage, le mécanisme d'auto-attention peut utiliser les informations des patches visibles environnants pour déduire l'état probable de la région obscurcie. [2]
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Métrique} & \textbf{Random Forest (Traditionnel)} & \textbf{U-Net (CNN)} & \textbf{TransUNet (Hybride)} \\
+\midrule
+Précision & Modérée & Élevée & État de l'art \\
+Ingénierie des caractéristiques & Manuelle / Dirigée par expert & Automatique / Locale & Automatique / Globale \\
+Vitesse d'inférence & Très rapide & Rapide & Modérée \\
+Besoin en données d'entraînement & Faible & Modéré & Élevé (pré-entraînement requis) \\
+Adéquation pour le bassin du fleuve Sénégal & Cartographie d'habitat basique & Standard actuel & Recommandé pour la recherche future \\
+\bottomrule
+\end{tabular}
+\caption{Comparaison des performances des modèles pour la cartographie environnementale.}
+\end{table}
+
+\section*{Recommandations professionnelles et orientations futures}
+
+Pour un étudiant en master comme Mouhamadou, le développement d'un VLM pour la prédiction de la bilharziose devrait suivre une feuille de route technique structurée qui tire parti des dernières avancées en matière de Transformers et d'apprentissage multimodal.
+
+\subsection*{Feuille de route stratégique pour le développement du modèle}
+
+\begin{enumerate}
+    \item \textbf{Choix de l'architecture :} Bien que U-Net soit une base solide, l'adoption d'une architecture hybride comme TransUNet ou SwinUNet est recommandée. Ces modèles fourniront le contexte global nécessaire pour distinguer les mares stagnantes à haut risque des eaux courantes à faible risque, tout en maintenant la précision au niveau du pixel requise pour la segmentation. [11, 28, 29]
+    \item \textbf{Intégration multimodale :} Pour créer un véritable VLM, le chercheur devrait envisager une approche à deux tours similaire à CLIP. En affinant un backbone CLIP-ViT pré-entraîné sur des images satellite locales et des descriptions écologiques appariées, le modèle peut passer de la simple segmentation à un raisonnement environnemental de haut niveau. [13, 31] Par exemple, le modèle pourrait apprendre à associer l'expression « eau stagnante avec végétation émergente » à des signatures spectrales spécifiques dans les images satellite. [20, 33, 34]
+    \item \textbf{Stratégie de données :} Compte tenu du nombre limité d'images de vérité terrain étiquetées au Sénégal, le chercheur devrait prioriser :
+    \begin{itemize}
+        \item \textbf{Transfert d'apprentissage :} Commencer avec un ViT pré-entraîné sur ImageNet-21k ou JFT-300M. [4]
+        \item \textbf{Apprentissage auto-supervisé :} Mettre en œuvre une étape de pré-entraînement Masked Autoencoder (MAE) sur un large ensemble d'images satellite non étiquetées du fleuve Sénégal pour apprendre la dynamique spatiale sous-jacente de la région. [8, 12]
+    \end{itemize}
+    \item \textbf{Optimisation pour le déploiement :} Pour qu'un outil de prévention soit utile, il doit fonctionner sur du matériel accessible. L'utilisation de variantes comme le « Swin-Tiny » ou l'utilisation de la distillation des connaissances (DeiT) peut permettre au modèle de fonctionner sur un seul GPU grand public tout en maintenant une précision élevée. [10, 32]
+\end{enumerate}
+
+\section*{Conclusion}
+
+L'évolution des réseaux de neurones convolutifs vers les Vision Transformers représente un changement de paradigme dans la compréhension computationnelle des données visuelles. En éliminant les biais inductifs rigides des convolutions locales, le Vision Transformer fournit un cadre plus flexible, évolutif et globalement conscient pour la cartographie environnementale. Pour le défi de la bilharziose dans le nord du Sénégal, cette technologie offre une opportunité transformatrice. La capacité de segmenter automatiquement les habitats à haut risque de mollusques à travers de vastes échelles spatiales avec la précision d'un modèle hybride, et la capacité de raisonnement d'un cadre vision-langage, peut transformer un traitement médical réactif en une action préventive proactive. Alors que Mouhamadou avance dans ses recherches, l'intégration de ces architectures sophistiquées dans une plateforme unifiée pour l'observation de la Terre et la santé publique constituera une contribution significative à la sécurité écologique du bassin du fleuve Sénégal.
+
+\begin{thebibliography}{99}
+
+\bibitem{1} An Image is Worth More Than 16×16 Patches: Exploring Transformers on Individual Pixels, \url{https://arxiv.org/html/2406.09415v2}
+
+\bibitem{2} ViT (Vision Transformer) — When Transformers invade computer ... \url{https://huggingface.co/blog/RDTvlokip/when-transformers-invade-computer-vision}
+
+\bibitem{3} Vision Transformer vs. CNN for Object Detection - Roboflow Blog, \url{https://blog.roboflow.com/vision-transformer-vs-cnn-for-detection/}
+
+\bibitem{4} CNN vs. Vision Transformer: A Practitioner's Guide to Selecting the ... \url{https://tobiasvanderwerff.com/2024/05/15/cnn-vs-vit.html}
+
+\bibitem{5} What are Vision Transformers (ViT)? - Marqo, \url{https://www.marqo.ai/course/introduction-to-vision-transformers}
+
+\bibitem{6} Vision Transformers (ViT)- A detailed walkthrough(part1) | by MAITRY SINHA | Medium, \url{https://medium.com/@sinhamaitry6/vision-transformer-model-vit-a-detailed-walkthrough-5713d795016b}
+
+\bibitem{7} Vision Transformers (ViT) Explained: Are They Better Than CNNs? | Towards Data Science, \url{https://towardsdatascience.com/vision-transformers-vit-explained-are-they-better-than-cnns/}
+
+\bibitem{8} Vision transformer - Wikipedia, \url{https://en.wikipedia.org/wiki/Vision_transformer}
+
+\bibitem{9} Building Vision Transformers (ViT) from Scratch | by Maninder Singh - Medium, \url{https://medium.com/@manindersingh120996/building-vision-transformers-vit-from-scratch-1f46a36ed44b}
+
+\bibitem{10} Vision Transformers in Computer Vision - Emergent Mind, \url{https://www.emergentmind.com/topics/vision-transformers}
+
+\bibitem{11} Research on the Applicability of Transformer Model in Remote-Sensing Image Segmentation - MDPI, \url{https://www.mdpi.com/2076-3417/13/4/2261}
+
+\bibitem{12} Limited Data, Unlimited Potential: A Study on ViTs Augmented by Masked Autoencoders, \url{https://arxiv.org/html/2310.20704v2}
+
+\bibitem{13} CLIP-ViT: Vision Transformer for Vision-Language - Emergent Mind, \url{https://www.emergentmind.com/topics/clip-vit}
+
+\bibitem{14} OpenAI CLIP Model Explained: An Engineer's Guide - Lightly, \url{https://www.lightly.ai/blog/clip-openai}
+
+\bibitem{15} VLM: Complete Vision Language Models Guide for ML Teams - Data Annotation Company, \url{https://lablyourdata.com/articles/machine-learning/vision-language-models}
+
+\bibitem{16} How do Vision Transformers Work? Architecture Explained - Codecademy, \url{https://www.codecademy.com/article/vision-transformers-working-architecture-explained}
+
+\bibitem{17} Introduction to ViT (Vision Transformers): Everything You Need to ... \url{https://www.lightly.ai/blog/vision-transformers-vit}
+
+\bibitem{18} AI platform maps disease risk from space | Stanford Report, \url{https://news.stanford.edu/stories/2026/03/ai-platform-disease-mapping-schistosomiasis-research}
+
+\bibitem{19} Remote Sensing | Free Full-Text | Deep Learning Segmentation of ... \url{https://www.mdpi.com/2072-4292/14/6/1345}
+
+\bibitem{20} Advancements in Vision-Language Models for Remote Sensing: Datasets, Capabilities, and Enhancement Techniques - MDPI, \url{https://www.mdpi.com/2072-4292/17/1/162}
+
+\bibitem{21} Patch Embedding: A Comprehensive Guide for 2025 - Shadecoder, \url{https://www.shadecoder.com/topics/patch-embedding-a-comprehensive-guide-for-2025}
+
+\bibitem{22} Paper With Code: Vision Transformer with PyTorch — Part 3- Putting it all Together - Medium, \url{https://medium.com/@a_paros8947/paper-replicating-vision-transformer-with-pytorch-part-3-putting-it-all-together-a6c622ec6d82}
+
+\bibitem{23} A Deep Dive into Vision Transformers (ViT): Concepts, Fundamentals, Methods, and Applications | by Shawn | Medium, \url{https://medium.com/@xiaxiami/a-deep-dive-into-vision-transformers-vit-concepts-fundamentals-methods-and-applications-52efc5e8e452}
+
+\bibitem{24} M3-TransUNet: Medical Image Segmentation Based on Spatial Prior Attention and Multi-Scale Gating - MDPI, \url{https://www.mdpi.com/2313-433X/12/1/15}
+
+\bibitem{25} VisionTransformer — Torchvision main documentation, \url{https://docs.pytorch.org/vision/main/models/vision_transformer.html}
+
+\bibitem{26} Transunet, \url{https://tianjinteda.github.io/Transunet.html}
+
+\bibitem{27} Regression in Earth Observation: Are vision-language models up to the challenge? - IEEE Xplore, \url{https://ieeexplore.ieee.org/iel8/6245518/8976286/11169507.pdf}
+
+\bibitem{28} Attention Swin Transformer UNet for Landslide Segmentation in Remotely Sensed Images, \url{https://www.mdpi.com/2072-4292/16/23/4464}
+
+\bibitem{29} CoT-UNet++: A medical image segmentation method based on ..., \url{https://www.aimspress.com/article/doi/10.3934/mbe.2023364}
+
+\bibitem{30} M3-TransUNet: Medical Image Segmentation Based on Spatial Prior ..., \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC12843401/}
+
+\bibitem{31} Understanding CLIP: A Deep Dive into Its Architecture and Applications - Medium, \url{https://medium.com/@srujananjali88/understanding-clip-a-deep-dive-into-its-architecture-and-applications-c84c4592697b}
+
+\bibitem{32} Few-Shot Remote Sensing Image Scene Classification with CLIP and Prompt Learning, \url{https://arxiv.org/html/2510.24321v1}
+
+\bibitem{33} GEOBench-VLM: Benchmarking Vision-Language Models for Geospatial Tasks - CVF Open Access, \url{https://openaccess.thecvf.com/content/ICCV2025/papers/Danish_GEOBench-VLM_Benchmarking_Vision-Language_Models_for_Geospatial_Tasks_ICCV_2025_paper.pdf}
+
+\bibitem{34} RemoteCLIP: A Vision Language Foundation Model for Remote Sensing - ResearchGate, \url{https://www.researchgate.net/publication/379938012_RemoteCLIP_A_Vision_Language_Foundation_Model_for_Remote_Sensing}
+
+\bibitem{35} Remote sensing tuning: A survey - IEEE Xplore, \url{https://ieeexplore.ieee.org/iel8/10750449/10901938/11119145.pdf}
+
+\bibitem{36} How a HAI Seed Grant Helped Launch a Disease-Fighting AI Platform, \url{https://hai.stanford.edu/news/how-a-hai-seed-grant-helped-launch-a-disease-fighting-ai-platform}
+
+\bibitem{37} AI helps Stanford researchers map schistosomiasis risk in Senegal, \url{https://v45.diplomacy.edu/updates/stanford-ai-schistosomiasis-research-risk-mapping}
+
+\bibitem{38} Application of TransUnet Deep Learning Model for Automatic Segmentation of Cervical Cancer in Small-Field T2WI Images - PMC, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC12701159/}
+
+\bibitem{39} Comparing CNN and ViT for Open-Set Face Recognition - MDPI, \url{https://www.mdpi.com/2079-9292/14/19/3840}
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,10 @@
+\babel@toc {french}{}\relax 
+\beamer@sectionintoc {1}{Introduction}{3}{0}{1}
+\beamer@sectionintoc {2}{Résumé de l’article}{7}{0}{2}
+\beamer@sectionintoc {3}{Problématiques}{8}{0}{3}
+\beamer@sectionintoc {4}{Solutions proposées}{9}{0}{4}
+\beamer@sectionintoc {5}{Modèles de recherche d’information}{10}{0}{5}
+\beamer@sectionintoc {6}{Recherche d’information sur le Web}{20}{0}{6}
+\beamer@sectionintoc {7}{Évaluation des systèmes IR}{21}{0}{7}
+\beamer@sectionintoc {8}{Perspectives}{23}{0}{8}
+\beamer@sectionintoc {9}{Conclusion}{24}{0}{9}

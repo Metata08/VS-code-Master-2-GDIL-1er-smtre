@@ -1,0 +1,116 @@
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="fw-bold mb-1">Gestion des Utilisateurs</h1>
+      <p class="text-muted">Gérez les candidats et recruteurs</p>
+    </div>
+    <button class="btn btn-primary">
+      <i class="bi bi-person-plus me-2"></i>Ajouter Utilisateur
+    </button>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Total</p>
+          <h3 class="fw-bold mb-0">{{ totalUsers }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Candidats</p>
+          <h3 class="fw-bold mb-0 text-primary">{{ candidats }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Recruteurs</p>
+          <h3 class="fw-bold mb-0 text-info">{{ recruteurs }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Actifs</p>
+          <h3 class="fw-bold mb-0 text-success">{{ activeUsers }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card shadow-sm">
+    <div class="card-header bg-white py-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0 fw-bold">Liste des Utilisateurs</h5>
+        <div class="d-flex gap-2">
+          <div class="input-group" style="width: 300px;">
+            <span class="input-group-text bg-transparent">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control" placeholder="Rechercher..." [(ngModel)]="searchTerm">
+          </div>
+          <button class="btn btn-outline-secondary">
+            <i class="bi bi-funnel me-2"></i>Filtrer
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Statut</th>
+              <th>Date d'inscription</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of filteredUsers">
+              <td>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="user-avatar">{{ getInitials(user.name) }}</div>
+                  <span class="fw-semibold">{{ user.name }}</span>
+                </div>
+              </td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="badge" [ngClass]="user.role === 'Candidat' ? 'bg-primary' : 'bg-secondary'">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="user.status === 'active' ? 'bg-success' : 'bg-secondary'">
+                  {{ user.status === 'active' ? 'Actif' : 'Inactif' }}
+                </span>
+              </td>
+              <td>{{ user.joinDate }}</td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary" title="Voir">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button class="btn btn-outline-danger" title="Supprimer" (click)="deleteUser(user.id)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

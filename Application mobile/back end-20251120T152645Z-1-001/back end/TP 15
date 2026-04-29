@@ -1,0 +1,295 @@
+// ============================================================================
+// FICHIER : lib/screens/home_screen.dart
+// ============================================================================
+//
+// ÉCRAN PRINCIPAL (HomeScreen) — Architecture Flutter + Riverpod + GoRouter +
+// MySQL + Firebase
+// ---------------------------------------------------------------------------
+// Rôle de cet écran :
+//   • Afficher la liste des signalements (incidents) venant d’un backend MySQL.
+//   • Mettre à jour les données “quasi temps réel” grâce à un StreamProvider
+//     avec polling toutes les 3 secondes.
+//   • Afficher un indicateur d’état Firebase (OK / KO).
+//   • Permettre :
+//       - l’ajout d’un incident (navigation vers /report),
+//       - la suppression d’un incident par “swipe” (Dismissible),
+//       - la déconnexion de l’utilisateur (Firebase Auth).
+//
+// Intérêt pédagogique :
+//   • Combiner plusieurs couches : backend MySQL + Firebase (Auth/Status).
+//   • Montrer un écran riche utilisant AsyncValue (data/loading/error).
+//   • Illustrer : StreamProvider, RefreshIndicator, Dismissible, GoRouter.
+//   • Exemple réaliste de tableau de bord dans une app de type SmartCity.
+//
+// ============================================================================
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../providers/incidents_mysql_stream_provider.dart';
+import '../providers/firebase_status_provider.dart';
+import '../repositories/auth_repository.dart';
+import '../services/incident_repository_mysql.dart';
+import '../widgets/incident_card.dart';
+
+/// --------------------------------------------------------------
+///  HomeScreen : écran principal listant les signalements (incidents)
+///
+///  Ce Widget est un ConsumerWidget :
+///    - il peut lire/écouter des providers via `WidgetRef ref`,
+///    - il n’a pas d’état local (pas de setState), tout est piloté par Riverpod.
+///
+///  Il utilise :
+///    • incidentsStreamProvider  → flux des incidents (MySQL, polling).
+///    • firebaseStatusProvider   → statut de Firebase (OK/KO).
+///    • authRepositoryProvider   → déconnexion de l’utilisateur.
+///    • incidentRepositoryMySqlProvider → suppression côté MySQL.
+/// --------------------------------------------------------------
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  /// --------------------------------------------------------------
+  ///  Petite fonction utilitaire : affiche une boîte de dialogue
+  ///  pour confirmer la suppression d'un incident.
+  ///
+  ///  Retourne TRUE si l’utilisateur confirme, FALSE sinon.
+  ///
+  ///  Utilisation pédagogique :
+  ///    - montrer comment encapsuler un dialog dans une méthode
+  ///      pour garder le build() propre.
+  ///    - illustrer l’usage de Future<bool> avec showDialog.
+/// --------------------------------------------------------------
+  Future<bool> _confirm(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Confirmer'),
+        content: const Text('Supprimer ce signalement ?'),
+        actions: [
+          // Bouton Annuler → renvoie false
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          // Bouton Supprimer → renvoie true
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+
+    // Si ok == null (ex. fermeture de la boîte via "back"), on renvoie false.
+    return ok ?? false;
+  }
+
+  /// --------------------------------------------------------------
+  ///  Méthode build : construit tout l’UI de l’écran.
+  ///
+  ///  WidgetRef ref :
+  ///    - permet de `watch` (écouter) les providers,
+  ///    - permet de `read` (lire sans souscrire),
+  ///    - permet `invalidate` (forcer un refresh d’un provider).
+  /// --------------------------------------------------------------
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    /// On écoute le StreamProvider MySQL (polling toutes les 3 sec)
+    ///
+    /// incidentsAsync est un AsyncValue<List<Incident>> :
+    ///   - .when(data: ..., loading: ..., error: ...)
+    final incidentsAsync = ref.watch(incidentsStreamProvider);
+
+    /// On écoute aussi l’état de Firebase (test de connexion Firestore)
+    ///
+    /// firebaseAsync est un AsyncValue<bool> :
+    ///   - true  → Firebase OK (projet initialisé + user potentiellement connecté)
+    ///   - false → Firebase initialisé mais pas de user
+    final firebaseAsync = ref.watch(firebaseStatusProvider);
+
+    /// Pour supprimer un incident → on lit le repository MySQL.
+    /// Pas besoin de watch ici, une simple lecture suffit (read).
+    final repo = ref.read(incidentRepositoryMySqlProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Signalements Récents'),
+
+        /// ------------------------------------------------------------------
+        ///  ZONE D’ACTIONS DANS L’APPBAR
+        ///  1) Badge Firebase (OK / KO / chargement / erreur)
+        ///  2) Bouton de déconnexion
+        /// ------------------------------------------------------------------
+        actions: [
+          // ================= BADGE FIREBASE (OK / KO) ====================
+          firebaseAsync.when(
+            /// Cas : Firebase répond sans erreur
+            data: (ok) => Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Chip(
+                label: Text(
+                  ok ? 'Firebase OK' : 'Firebase KO',
+                  style: const TextStyle(color: Colors.white),
+                ),
+                backgroundColor: ok ? Colors.green : Colors.red,
+              ),
+            ),
+
+            /// Cas : test Firebase en cours → petit loader circulaire
+            loading: () => const Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+
+            /// Cas : Firebase inaccessible (erreur d’initialisation, etc.)
+            error: (_, __) => const Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: Icon(Icons.error, color: Colors.red),
+            ),
+          ),
+
+          // ================= BOUTON DE DÉCONNEXION =======================
+          IconButton(
+            icon: const Icon(Icons.logout),
+
+            /// Déconnexion via Riverpod → Firebase Auth
+            ///
+            /// On ne gère pas la navigation ici : GoRouter est déjà
+            /// branché sur authStateChanges et redirigera en conséquence.
+            onPressed: () async => ref.read(authRepositoryProvider).signOut(),
+          ),
+        ],
+      ),
+
+      /// ------------------------------------------------------------------
+      ///  BOUTON FLOTTANT (FAB) : CRÉATION D’UN NOUVEL INCIDENT
+      /// ------------------------------------------------------------------
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          /// On navigue vers l’écran de création d’un signalement.
+          /// context.push('/report') :
+          ///   - ouvre la page /report,
+          ///   - peut renvoyer une valeur (ex. true si création OK).
+          final ok = await context.push('/report');
+
+          /// Si ajout réussi → on force un refresh immédiat du StreamProvider.
+          ///
+          /// ref.invalidate(...) :
+          ///   - supprime le cache du provider,
+          ///   - relance la logique interne (ici : polling / premier load()).
+          if (ok == true) ref.invalidate(incidentsStreamProvider);
+        },
+        child: const Icon(Icons.add),
+      ),
+
+      /// ------------------------------------------------------------------
+      ///  CORPS DE PAGE : LISTE AVEC "TIRER POUR RAFRAÎCHIR"
+      /// ------------------------------------------------------------------
+      ///
+      /// RefreshIndicator :
+      ///   - permet un “pull to refresh” (tirer pour recharger).
+      ///   - appelle onRefresh quand l’utilisateur tire vers le bas.
+      body: RefreshIndicator(
+        onRefresh: () async => ref.invalidate(incidentsStreamProvider),
+
+        /// incidentsAsync = AsyncValue<List<Incident>>
+        child: incidentsAsync.when(
+          // =================== CAS : DONNÉES DISPONIBLES ==================
+          data: (incidents) {
+            /// Si aucun signalement → message dédié
+            if (incidents.isEmpty) {
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: const [
+                  SizedBox(height: 200),
+                  Center(child: Text('Aucun signalement.')),
+                ],
+              );
+            }
+
+            /// -------------------- AFFICHAGE DE LA LISTE -------------------
+            ///
+            /// ListView.builder :
+            ///   - performant,
+            ///   - adapté aux listes longues,
+            ///   - construit les éléments à la demande.
+            return ListView.builder(
+              padding: const EdgeInsets.only(bottom: 80),
+              physics: const AlwaysScrollableScrollPhysics(),
+              itemCount: incidents.length,
+              itemBuilder: (_, i) {
+                final item = incidents[i];
+
+                /// Chaque ligne est "Dismissible" : glisser pour supprimer.
+                ///
+                /// Pattern UX moderne (comme supprimer des mails).
+                return Dismissible(
+                  key: ValueKey('inc-${item.id}'),
+                  direction: DismissDirection.endToStart,
+
+                  /// Fond rouge + icône poubelle lorsqu’on glisse vers la gauche.
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    color: Colors.red,
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+
+                  /// Avant de vraiment supprimer : demande confirmation
+                  ///
+                  /// confirmDismiss → attend un Future<bool>
+                  ///   - true  → l’item est réellement retiré de la liste
+                  ///   - false → l’item reste
+                  confirmDismiss: (_) => _confirm(context),
+
+                  /// Si l’utilisateur a confirmé le "swipe"
+                  onDismissed: (_) async {
+                    try {
+                      // Suppression côté backend MySQL via le repository
+                      await repo.deleteIncident(item.id);
+
+                      /// Feedback utilisateur
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Signalement supprimé')),
+                      );
+                    } catch (e) {
+                      /// En cas d'erreur → affichage d’un message explicite
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Erreur suppression: $e')),
+                      );
+
+                      /// Rechargement forcé de la liste
+                      /// (sinon l’élément a disparu visuellement mais est
+                      ///  toujours présent côté serveur).
+                      ref.invalidate(incidentsStreamProvider);
+                    }
+                  },
+
+                  /// Card personnalisée affichant les infos d’un incident
+                  child: IncidentCard(incident: item),
+                );
+              },
+            );
+          },
+
+          // =================== CAS : EN COURS DE CHARGEMENT =================
+          loading: () => const Center(child: CircularProgressIndicator()),
+
+          // =================== CAS : ERREUR ================================
+          error: (e, _) => ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              const SizedBox(height: 200),
+              Center(child: Text('Erreur de chargement: $e')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

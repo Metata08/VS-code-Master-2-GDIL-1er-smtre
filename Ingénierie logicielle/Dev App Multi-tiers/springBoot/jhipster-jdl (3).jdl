@@ -1,0 +1,31 @@
+entity Etudiant {
+  codeEtu String required,
+  ine String,
+  codeBU String,
+  emailUGB String,
+  dateNaissEtu LocalDate,
+  lieuNaissEtu String,
+  sexe Sexe,
+  prenomEtu String,
+  adresseEtu String,
+  telEtu String,
+  emailEtu String
+}
+
+
+entity InscriptionAdministrative {
+  niveau String required,
+  formation String required,
+  anneeAcademique String required
+}
+
+enum Sexe {
+    Masculin, Feminin
+}
+
+relationship OneToMany {
+	Etudiant{inscriptionAdministrative} to InscriptionAdministrative{etudiant}
+}
+
+dto * with mapstruct
+service all with serviceImpl

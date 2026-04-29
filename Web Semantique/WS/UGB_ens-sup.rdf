@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF 
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:ens="http://www.ugb.sn/ressources/ens-sup.rdfs#"
+    xml:base="http://www.ugb.sn/donnees/ugb.rdf#">
+
+    <!-- UGB -->
+    <ens:Universite rdf:ID="UGB">
+        <ens:nom>Université Gaston Berger de Saint-Louis</ens:nom>
+    </ens:Universite>
+
+    <!-- UFR SAT -->
+    <ens:UFR rdf:ID="UFR_SAT">
+        <ens:nom>Sciences Appliquées et Technologie</ens:nom>
+        <ens:offreFormation rdf:resource="#Licence_Info"/>
+        <ens:offreFormation rdf:resource="#Master_GDIL"/>
+    </ens:UFR>
+
+    <ens:Departement rdf:ID="Dept_Info">
+        <ens:nom>Département Informatique</ens:nom>
+        <ens:appartientA rdf:resource="#UFR_SAT"/>
+    </ens:Departement>
+
+    <!-- Formations -->
+    <ens:Licence rdf:ID="Licence_Info">
+        <ens:nom>Licence Informatique</ens:nom>
+        <ens:contientUE rdf:resource="#UE_WebSemantique"/>
+        <ens:contientUE rdf:resource="#UE_BaseDeDonnees"/>
+    </ens:Licence>
+
+    <ens:Master rdf:ID="Master_GDIL">
+        <ens:nom>Master Gestion de Données et Ingénierie Logicielle</ens:nom>
+    </ens:Master>
+
+    <!-- UE -->
+    <ens:UniteEnseignement rdf:ID="UE_WebSemantique">
+        <ens:nom>Web Sémantique</ens:nom>
+        <ens:estEnseigneePar rdf:resource="#Prof_Diop"/>
+    </ens:UniteEnseignement>
+
+    <ens:UniteEnseignement rdf:ID="UE_BaseDeDonnees">
+        <ens:nom>Bases de Données Avancées</ens:nom>
+    </ens:UniteEnseignement>
+
+    <!-- Personnes -->
+    <ens:EnseignantChercheur rdf:ID="Prof_Diop">
+        <ens:nom>Diop</ens:nom>
+        <ens:prenom>Moussa</ens:prenom>
+        <ens:enseigne rdf:resource="#UE_WebSemantique"/>
+        <ens:membreDe rdf:resource="#Labo_LANI"/>
+    </ens:EnseignantChercheur>
+
+    <ens:Etudiant rdf:ID="Etudiant_Sow">
+        <ens:nom>Sow</ens:nom>
+        <ens:prenom>Fatou</ens:prenom>
+        <ens:inscritDans rdf:resource="#Licence_Info"/>
+    </ens:Etudiant>
+
+    <ens:Etudiant rdf:ID="Etudiant_Ndiaye">
+        <ens:nom>Ndiaye</ens:nom>
+        <ens:prenom>Cheikh</ens:prenom>
+        <ens:inscritDans rdf:resource="#Master_GDIL"/>
+    </ens:Etudiant>
+
+    <!-- Recherche -->
+    <ens:Laboratoire rdf:ID="Labo_LANI">
+        <ens:nom>Laboratoire d'Analyse Numérique et d'Informatique</ens:nom>
+    </ens:Laboratoire>
+
+</rdf:RDF>

@@ -1,0 +1,653 @@
+\documentclass[11pt]{beamer}
+
+% =====================
+% Thème et packages
+% =====================
+\usetheme{CambridgeUS}
+\usecolortheme{default}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+
+\usepackage[T1]{fontenc}
+\usepackage[frenchb]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\definecolor{red}{RGB}{255,0,0}
+\definecolor{darkred}{RGB}{139,0,0}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shadows,shapes,shapes.geometric}
+\setbeamercolor{title}{fg=white, bg=darkred}
+\setbeamerfont{title}{series=\bfseries}
+
+\newtcolorbox{cambridgebox}[1][]{
+    colback=red!5!white,       % Fond légèrement rouge
+    colframe=darkred,          % Cadre rouge foncé (couleur du thème)
+    fonttitle=\bfseries,       % Titre en gras
+    title=#1,                  % Titre passé en argument
+    rounded corners,           % Coins arrondis
+}
+
+
+% =====================
+% Informations du document
+% =====================
+\title[Recherche d'information (RI)]{Recherche d'Information : Vue d’ensemble}
+\subtitle{ }
+\author{\textit{Mouhamadou \textbf{GUEYE} {\color{blue}\&} Mame Anta \textbf{BATHILY} }}
+\date{2024 - 2025}
+\institute{Master II Informatique  \\ Gestion de Données et Génie Logiciel\\ (GDIL)}
+
+% =====================
+\begin{document}
+	% =====================
+	
+	% Page de titre
+	\begin{frame}
+        \centering
+        \textbf{\color{rgb:red,4;green,2;yellow,0}Université Gaston Berger de Saint-Louis} \\
+        \vspace{0.2cm}
+    \includegraphics[height=1.5cm]{logo_UGB-Photoroom.png}\\
+        \vspace{0.2cm} 
+
+        \textbf{UFR de Sciences Appliquées et Technologies} \\
+		
+        \titlepage
+	\end{frame}
+	
+	% =====================
+	% Plan
+	% =====================
+	\begin{frame}{Plan de la présentation}
+		\tableofcontents
+	\end{frame}
+	
+	% =====================
+	\section{Introduction}
+	% =====================
+
+	\begin{frame}{Introduction}
+    \begin{cambridgebox}[\textbf{Contexte général}]
+        \begin{itemize}
+			\item  \textbf{RI une branche de l'informatique}:
+			      \\ Domaine pour traiter les documents contenant du \textbf{text libre}
+				\\ 
+			\item \textbf{Objectif}:Permettre de retrouver rapidement des documents pertinents en fonction des \textbf{mots-clés} à partir d’une requête utilisateur.
+			\item Elle est au cœur des moteurs de recherche modernes (\textbf{Google, Bing, etc.}).
+			\item Elle joue un rôle essentiel dans la recherche scientifique.
+		\end{itemize}
+    \end{cambridgebox} 	
+
+	\end{frame}
+	
+	\begin{frame}{Historique}
+		
+		\begin{itemize}
+			\item  \textbf{3000 ans avant J.-C:}
+			      \\ Les \textit{Sumériens} stockent des informations sur des tablettes d'argile avec des inscriptions en \textit{\color{red} cuneiforme}.
+				  \\ Deja à cette époque, la nécessité de retrouver des informations spécifiques dans un grand volume de données se faisait sentir.
+				  \\ Donc une \textbf{organisation} et un \textbf{accès} appropriés étaient essentiels pour utiliser efficacement ces informations.
+			\item \textbf{En 1945 :}
+			\\ \textbf{\color{red}Vannevar Bush} publie un article intitulé \textit{ \textbf{"As We May Think"}} qui a donné naissance à l'idee d'un \color{red} acces automatique aux données.
+		\end{itemize}
+
+	
+	\end{frame}
+
+
+
+
+\begin{frame}{Historique}
+		
+		\begin{itemize}
+			\item  \textbf{Annees 1950 -1980:}
+				  \\ Plusieurs Développement dans le domaine se sont produits, notamment: 
+				  \begin{itemize}
+					\item Le système \textbf{SMART} (par Gerar \textbf{Salton} et ses etudiants) qui a permis aux 
+					chercheurs d'experimenter des idées pour améliorer la qualité de la recherche.
+					\item \textbf{\color{red} TREC} (Text REtrieval Conference) :
+					\\ Créer en raison de la manque de disponibilité de grandes collections de textes pour savoir si ces modèles et techniques 
+					pourraient être efficaces sur de grandes collections.
+				  \end{itemize}
+		\end{itemize}
+	\end{frame}
+
+	\begin{frame}{Historique}
+		
+		\begin{cambridgebox}[\textbf{}]
+        \begin{itemize}
+		\item 	La RI a commencé avec l’organisation des archives physiques, a évolué avec l’informatique et les modèles théoriques, puis s’est adaptée à de grandes collections et enfin au Web, donnant naissance aux moteurs de recherche modernes.
+		\end{itemize}
+    \end{cambridgebox} 
+
+	\end{frame}
+
+	% =====================
+	\section{Résumé de l’article}
+	% =====================
+	
+	\begin{frame}{Résumé de l’article}
+		\begin{itemize}
+			\item L’article présente une vue globale de la recherche d’information.
+			\item Il retrace son évolution historique depuis les années \textbf{1950}.
+			\item Il décrit les principaux modèles théoriques de recherche d’information.
+			\item Il analyse les spécificités de la recherche d’information sur le Web.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Problématiques}
+	% =====================
+	
+	\begin{frame}{Problématiques abordées}
+		\begin{itemize}
+			\item Explosion du volume d’informations disponibles.
+			\item Difficulté à trouver une information pertinente.
+			\item Mauvaise structuration des données sur le Web.
+			\item Limites des modèles classiques face au Web.
+			\item Subjectivité de la notion de pertinence.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Solutions proposées}
+	% =====================
+	
+	\begin{frame}{Solutions Proposées et Approches Modernes}
+    \begin{itemize}
+        \setlength\itemsep{0.8em} % Espacement pour aérer la liste
+        
+        \item \textbf{Développement de modèles avancés de RI :} \\
+        \small \textit{Amélioration des modèles booléens, vectoriels et probabilistes, et création de nouveaux modèles hybrides.}
+        
+        \item \textbf{Utilisation de moteurs de recherche Web performants :} \\
+        \small \textit{Intégration d'algorithmes complexes pour gérer l'échelle, la diversité et la dynamique du Web.}
+        
+        \item \textbf{Exploitation des hyperliens et statistiques d'usage :} \\
+        \small \textit{Analyse des liens entre pages (ex: PageRank) et du comportement utilisateur pour affiner la pertinence.}
+        
+        \item \textbf{Évaluation rigoureuse des systèmes de RI :} \\
+        \small \textit{Mesure continue du rappel et de la précision pour garantir l'efficacité et l'amélioration des résultats.}
+    \end{itemize}
+\end{frame}
+
+% =====================
+\section{Modèles de recherche d’information}
+% =====================
+	
+% =====================
+% DÉTAILS MODÈLE BOOLÉEN
+% =====================
+
+% SLIDE 1 : PRINCIPE
+\begin{frame}{Modèle Booléen }
+    \begin{cambridgebox}[\textbf{Concept Fondamental}]
+        Le modèle booléen est basé sur la \textbf{théorie des ensembles} et la logique booléenne.
+    \end{cambridgebox}
+    
+    \vspace{0.5cm}
+    
+    \begin{itemize}
+        \item \textbf{Représentation :} 
+        \begin{itemize}
+            \item Un document est un \textbf{ensemble de mots} (index).
+            \item Soit le mot est présent (1), soit il est absent (0). Pas de pondération.
+        \end{itemize}
+        
+        \item \textbf{Requête :}
+        \begin{itemize}
+            \item L'utilisateur combine des termes avec des opérateurs logiques :
+            \item \textbf{AND (ET)} : Intersection (le document doit contenir les deux termes).
+            \item \textbf{OR (OU)} : Union (le document contient l'un ou l'autre).
+            \item \textbf{NOT (NON)} : Exclusion (le document ne doit pas contenir le terme).
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% SLIDE 2 : ILLUSTRATION VISUELLE (Venn Diagrams)
+\begin{frame}{Modèle Booléen : fonctionnement}
+    \centering
+    % \textbf{Visualisation par Diagrammes de Venn}
+    \vspace{0.5cm}
+    
+    \begin{tikzpicture}[scale=0.8]
+        % AND EXAMPLE
+        \begin{scope}[shift={(-3,0)}]
+            \draw[fill=red!30] (0,0) circle (1.2);
+            \draw[fill=blue!30] (1.5,0) circle (1.2);
+            \begin{scope}
+                \clip (0,0) circle (1.2);
+                \fill[purple!70] (1.5,0) circle (1.2);
+            \end{scope}
+            \draw (0,0) circle (1.2) node[left] {A};
+            \draw (1.5,0) circle (1.2) node[right] {B};
+            \node at (0.75, -1.8) {\textbf{A AND B}};
+            \node at (0.75, -2.3) {\footnotesize(Intersection)};
+        \end{scope}
+        
+        % OR EXAMPLE
+        \begin{scope}[shift={(4,0)}]
+            \draw[fill=red!30] (0,0) circle (1.2);
+            \draw[fill=blue!30] (1.5,0) circle (1.2);
+            \draw (0,0) circle (1.2) node[left] {A};
+            \draw (1.5,0) circle (1.2) node[right] {B};
+            \node at (0.75, -1.8) {\textbf{A OR B}};
+            \node at (0.75, -2.3) {\footnotesize(Union)};
+        \end{scope}
+    \end{tikzpicture}
+    
+    \vspace{0.5cm}
+    \small
+    \textit{Exemple :} Une requête "Informatique \textbf{AND} Senegal" ne renvoie que les documents contenant \underline{les deux} mots (zone violette à gauche).
+\end{frame}
+
+% SLIDE 3 : AVANTAGES ET INCONVÉNIENTS
+\begin{frame}{Modèle Booléen : Analyse}
+   
+
+    \begin{columns}[t]
+        % Colonne Avantages
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\textcolor{darkred}{Avantages (+)}}
+                \begin{itemize}
+                    \item \textbf{Simplicité :} Facile à implémenter et très efficace en calcul.
+                    \item \textbf{Clarté :} Pas d'ambiguïté (c'est "\textbf{oui}" ou "\textbf{non}").
+                    \item \textbf{Expressivité :} Gestion efficace des synonymes via l'opérateur \textbf{OR}.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        
+        % Colonne Inconvénients
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\textcolor{darkred}{Inconvénients (-) }}
+                \begin{itemize}
+                    \item \textbf{Difficile pour l'utilisateur :} Construire une requête booléenne reste  complexe pour un utilisateur débutant.
+                    \item \textbf{Pas de classement :} Les documents trouvés sont considérés comme également pertinents (pas de "meilleur" résultat).
+                    \item \textbf{Tout ou Rien :} Risque d'avoir 0 résultat (trop précis) ou des milliers (trop vague).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+	
+% =====================
+% DÉTAILS MODÈLE VECTORIEL
+% =====================
+
+% SLIDE 1 : DÉFINITION ET ARCHITECTURE
+\begin{frame}{Modèle Vectoriel }
+    \begin{cambridgebox}[\textbf{Changement de Paradigme}]
+        Contrairement au modèle booléen (0 ou 1), le modèle vectoriel place les documents et la requête dans un \textbf{espace vectoriel}.
+    \end{cambridgebox}
+
+    \vspace{0.2cm}
+
+    \begin{itemize}
+        \item \textbf{Dimensions :} Chaque terme du vocabulaire est une dimension (axe).
+        \item \textbf{Vecteurs :}
+        \begin{itemize}
+            \item Un document $d_j$ est un vecteur $(w_{1,j}, w_{2,j}, ...)$.
+            \item La requête $q$ est aussi un vecteur.
+        \end{itemize}
+        \item \textbf{Pondération ($w$)} : Les termes sont pondérés (poids) selon leur importance (nbre d'occurrence).
+        \item \textbf{Similarité :} On mesure la proximité entre le vecteur \textit{Requête} et les vecteurs \textit{Documents}.
+    \end{itemize}
+\end{frame}
+
+% SLIDE 2 : EXEMPLE ILLUSTRATIF ET VISUALISATION
+\begin{frame}{Modèle Vectoriel : Exemple}
+    \small
+    \textbf{Scénario :} Une base de \textbf{14 articles}.
+    \textbf{Requête :} "Relation entre \textcolor{blue}{RI} et \textcolor{red}{IA}".
+    \\ \textbf{But :} Trouver les articles qui parlent des deux sujets.
+    
+    \vspace{0.2cm}
+    
+    \begin{columns}
+        \begin{column}{0.45\textwidth}
+            \textbf{Analyse via Cosinus :}
+            \begin{itemize}
+                \item L'axe X représente le terme \textbf{RI}.
+                \item L'axe Y représente le terme \textbf{IA}.
+                \item La \textbf{Similarité Cosinus} mesure l'angle $\theta$ entre la requête ($Q$) et un document ($D$).
+                \item \textbf{Angle petit} = Cosinus grand = \textbf{Document Pertinent}.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.5\textwidth}
+            \centering
+            % DESSIN TIKZ DU GRAPHIQUE
+            \begin{tikzpicture}[scale=0.75]
+                % Axes
+                \draw[->, thick] (0,0) -- (5,0) node[right] {Terme "RI"};
+                \draw[->, thick] (0,0) -- (0,5) node[above] {Terme "IA"};
+                
+                % Requête (Vecteur idéal)
+                \draw[->, ultra thick, purple] (0,0) -- (3.5, 3.5) node[above right] {\textbf{Q (Requête)}};
+                
+                % Doc A (Pertinent)
+                \draw[->, thick, green!70!black] (0,0) -- (3.2, 3.0) node[right] {Doc A (Top)};
+                \draw[green!70!black, dashed] (3.2,0) -- (3.2,3.0) -- (0,3.0);
+                
+                % Doc B (Moins pertinent - Parle surtout de RI)
+                \draw[->, thick, blue] (0,0) -- (4, 1) node[right] {Doc B};
+                
+                % Doc C (Non pertinent - Peu de mots clés)
+                \draw[->, thick, gray] (0,0) -- (1, 0.5) node[right] {Doc C};
+
+                % Angle
+                \draw [purple, domain=35:55] plot ({1.5*cos(\x)}, {1.5*sin(\x)});
+                \node at (1.8, 1.8) [purple] {$\theta$};
+                
+                % Points représentant les autres 11 articles (nuage)
+                \foreach \x/\y in {0.5/4, 1.2/3, 2/0.5, 4/0.2, 0.5/0.5, 1/1, 2.5/1.5, 0.2/3.5}
+                    \fill[gray!50] (\x,\y) circle (2pt);
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.2cm}
+    \textit{Résultat :} Le \textbf{Doc A} est le mieux classé car son vecteur est le plus aligné avec Q ( $\theta$ minimal).
+\end{frame}
+
+% SLIDE 3 : AVANTAGES ET LIMITES
+\begin{frame}{Modèle Vectoriel : Analyse}
+    
+    \begin{block}{\textcolor{darkred}{Avantages majeurs (+)}}
+        \begin{enumerate}
+            \item \textbf{Classement par pertinence (Ranking) :} Le système ne répond pas juste par "Oui/Non", mais trie les documents du plus pertinent au moins pertinent.
+            \item \textbf{Langage Naturel :} L'utilisateur n'a pas besoin d'apprendre une syntaxe complexe (comme {\color{red}AND/OR}). Il tape juste "RI et IA".
+            \item \textbf{Flexibilité :} On peut définir un "seuil de pertinence" pour ne garder que les meilleurs résultats.
+        \end{enumerate}
+    \end{block}
+
+ \end{frame}
+
+ \begin{frame}{Modèle Vectoriel : Analyse}
+    
+    \begin{block}{\textcolor{darkred}{Limite théorique (-)}}
+        \begin{itemize}
+            \item \textbf{Indépendance des termes :} Le modèle suppose que les mots sont orthogonaux (indépendants). 
+            \item \textit{Réalité :} En vrai, "Réseau" et "Ordinateur" sont liés. Cette hypothèse simplificatrice est techniquement fausse mais donne de très bons résultats en pratique.
+        \end{itemize}
+    \end{block}
+
+\end{frame}
+
+
+% =====================
+% DÉTAILS MODÈLE PROBABILISTE
+% =====================
+
+% SLIDE 1 : CONCEPT
+\begin{frame}{Modèle Probabiliste}
+    \begin{cambridgebox}[\textbf{Origine et Principe}]
+        Introduit par \textbf{Robertson \& Sparck Jones (1976)}.
+        Connu sous le nom de \textbf{BIR} (Binary Independence Retrieval).
+    \end{cambridgebox}
+
+    \vspace{0.5cm}
+
+    \textbf{Le "Principe de Classement par Probabilité" :}
+    \begin{itemize}
+        \item Le système ne mesure pas une "similarité" géométrique (comme le vectoriel).
+        \item Il pose une question pour chaque document :
+        \begin{quote}
+            \textit{"Quelle est la probabilité que ce document soit pertinent pour la requête de l'utilisateur ?"}
+        \end{quote}
+        \item \textbf{Architecture :} Le système classe les documents par ordre décroissant de cette probabilité.
+    \end{itemize}
+\end{frame}
+
+% SLIDE 2 : PROCESSUS DE DÉCISION (FLUX)
+\begin{frame}{Modèle Probabiliste : Fonctionnement}
+    \centering
+    \small
+    \textbf{Processus pour un document $d$ et une requête $Q$}
+    \vspace{0.2cm}
+
+    \begin{tikzpicture}[scale=0.8, transform shape, node distance=1.5cm]
+        % STYLES
+        \tikzstyle{process} = [rectangle, minimum width=2.5cm, minimum height=1cm, text centered, draw=black, fill=orange!10, rounded corners]
+        \tikzstyle{decision} = [rectangle, minimum width=2.5cm, minimum height=1cm, text centered, draw=black, fill=blue!10]
+        \tikzstyle{arrow} = [thick,->,>=stealth]
+
+        % 1. LES ENTRÉES
+        \node (query) [process, fill=purple!20] {Requête $Q$};
+        \node (doc) [process, below of=query, yshift=-0.5cm, fill=white] {Document $d$};
+
+        % 2. L'ANALYSE (TERMES COMMUNS)
+        \node (match) [process, right of=query, xshift=2.5cm, yshift=-1cm, text width=2.5cm, fill=gray!10] 
+            {\textbf{Analyse des termes} \\ \scriptsize(Présents dans $Q$ et $d$)};
+
+        % 3. LES DEUX HYPOTHÈSES (PROBABILITÉS)
+        \node (probR) [decision, right of=match, xshift=2.5cm, yshift=1.2cm, fill=green!20, text width=3cm] 
+            {\textbf{Probabilité $P(R|d)$} \\ \scriptsize Chance que $d$ soit \underline{Pertinent}};
+            
+        \node (probNR) [decision, right of=match, xshift=2.5cm, yshift=-1.2cm, fill=red!10, text width=3cm] 
+            {\textbf{Probabilité $P(\bar{R}|d)$} \\ \scriptsize Chance que $d$ soit \underline{Non-Pertinent}};
+
+        % 4. LE SCORE FINAL
+        \node (score) [circle, draw, very thick, fill=yellow!40, text width=1.5cm, align=center, right of=match, xshift=6cm] 
+            {\textbf{SCORE} \\ $\frac{P(R)}{P(\bar{R})}$};
+
+        % FLÈCHES
+        \draw [arrow] (query) -- (match);
+        \draw [arrow] (doc) -- (match);
+        \draw [arrow] (match) -- (probR);
+        \draw [arrow] (match) -- (probNR);
+        \draw [arrow] (probR) -- (score);
+        \draw [arrow] (probNR) -- (score);
+
+        % LÉGENDE RAPIDE
+        \node[below of=score, yshift=-1.5cm, text width=5cm, align=center, color=blue] 
+            {\textit{Si le Score > 1, le Doc a plus de chance d'être pertinent qu'inutile.}};
+
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Modèle Probabiliste : Analyse}
+    Selon l'article, ce modèle partage des caractéristiques avec les autres modèles statistiques :
+
+   
+    \begin{columns}[t]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\textcolor{darkred}{Avantages (+)}}
+                \begin{itemize}
+                    \item \textbf{Fondement solide :} Basé sur une théorie mathématique rigoureuse.
+                    \item \textbf{Classement optimal :} En théorie, si les probabilités sont bien calculées, c'est la méthode qui donne les meilleurs résultats.
+                    % \item Prend en compte l'incertitude.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{\textcolor{darkred}{Inconvénients (-)}}
+                \begin{itemize}
+                    \item \textbf{Besoin de données :} Difficile à utiliser au démarrage (le système a besoin de savoir quels documents sont pertinents pour calculer ses statistiques).
+                    \item \textbf{Indépendance des termes :} Comme le vectoriel, il suppose souvent que les mots ne sont pas liés entre eux (simplification).
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+	
+	% =====================
+	\section{Recherche d’information sur le Web}
+	% =====================
+	
+	\begin{frame}{Recherche sur le Web : Spécificités et Défis}
+    \begin{itemize}
+        \setlength\itemsep{0.8em} % Espacement pour aérer la liste
+        
+        \item \textbf{Volume massif de documents :} \\
+        \small \textit{Des milliards de pages avec une croissance exponentielle continue.}
+        
+        \item \textbf{Contenu dynamique et hétérogène :} \\
+        \small \textit{Mises à jour constantes et formats variés (texte, images, audio, scripts).}
+        
+        \item \textbf{Présence de documents dupliqués :} \\
+        \small \textit{Environ 30\% du Web est constitué de copies ou de "miroirs" (inutiles pour l'index).}
+        
+        \item \textbf{Requêtes courtes et imprécises :} \\
+        \small \textit{Moyenne de 2 mots-clés par recherche, souvent ambiguës ou mal formulées.}
+        
+        \item \textbf{Grande diversité d’utilisateurs :} \\
+        \small \textit{Public majoritairement non-expert (contrairement aux documentalistes d'antan).}
+    \end{itemize}
+\end{frame}
+	% =====================
+	\section{Évaluation des systèmes IR}
+	% =====================
+	
+ % =====================
+% SLIDE 1 : MÉTRIQUES ET COMPROMIS
+% =====================
+\begin{frame}{Évaluation : Mesurer la Performance}
+    \small
+    
+    \begin{columns}
+        % COLONNE GAUCHE : DÉFINITIONS
+        \begin{column}{0.55\textwidth}
+            \begin{block}{\textbf{1. Rappel}}
+                Capacité à trouver tous les documents pertinents (éviter le \textit{Silence}).
+                \[ \text{Rappel} = \frac{\text{Pertinents retrouvés}}{\text{Total existants}} \]
+            \end{block}
+
+            \begin{block}{\textbf{2. Précision}}
+                Capacité à ne présenter que des documents corrects (éviter le \textit{Bruit}).
+                \[ \text{Précision} = \frac{\text{Pertinents retrouvés}}{\text{Total retrouvés}} \]
+            \end{block}
+            
+            
+        \end{column}
+
+        % COLONNE DROITE : VISUALISATION CONCRÈTE (10 DOCS)
+        \begin{column}{0.45\textwidth}
+            
+            % CALCULS SIMPLES EN HAUT DE L'IMAGE
+            \textbf{Exemple :}
+            
+           
+            \begin{itemize}
+                 \small
+                \item \textbf{Situation de départ :} \\
+                \textbf{\color{blue}10} documents pertinents dans la base.
+                
+                \item \textbf{resutats obtenus :} 
+                Le système affiche \textbf{5} résultats.
+                
+                \item \textbf{Verdict :}
+                \begin{itemize}
+                 \small
+                    \item[\textcolor{green!60!black}{\checkmark}] \textbf{4} sont réellement pertinents (Succès).
+                    \item[\textcolor{red}{\textbf{X}}] \textbf{1} est une erreur (Bruit).
+                \end{itemize}
+            \end{itemize}
+            
+            
+            % CALCULS SIMPLES EN BAS DE L'IMAGE
+            \begin{tcolorbox}[colback=yellow!10, colframe=orange, boxrule=0.5pt, sharp corners]
+                \centering \scriptsize
+                \textbf{Précision} = $\frac{4 \text{ (Succès)}}{5 \text{ (Retrouvés)}} = \mathbf{80\%}$ \\
+                \vspace{0.1cm}
+                \textbf{Rappel} = $\frac{4 \text{ (Succès)}}{10 \text{ (Total existant)}} = \mathbf{40\%}$
+            \end{tcolorbox}
+        \end{column}
+    \end{columns}
+
+\end{frame}
+
+% =====================
+% SLIDE 2 : DÉFINITION DE LA PERTINENCE
+% =====================
+\begin{frame}{Nature de la Pertinence et Efficacité}
+    \begin{cambridgebox}[\textbf{Qu'est-ce qu'un document pertinent ?}]
+        Selon l'article, la définition est binaire et minimale :
+        \begin{center}
+            \textit{"Un document est pertinent si et seulement s'il contient \textbf{au moins une phrase} pertinente pour le besoin."}
+        \end{center}
+    \end{cambridgebox}
+
+    \vspace{0.5cm}
+
+    \textbf{Les défis de l'évaluation :}
+    \begin{itemize}
+        \item \textbf{Subjectivité :} La pertinence est une notion subjective. Différents utilisateurs peuvent avoir des avis différents sur le même document.
+        \item \textbf{Mesure de l'efficacité :} Elle mesure purement la capacité du système à \textbf{satisfaire l'utilisateur} (trouver les bonnes pages).
+        \item \textbf{Spécificité Web :} Sur le Web, la "pertinence" ne suffit pas ; la \textbf{qualité} (pages précieuses) est tout aussi cruciale.
+    \end{itemize}
+\end{frame}
+
+	% =====================
+	\section{Perspectives}
+	% =====================
+	\begin{frame}{Perspectives et Valeur Ajoutée}
+    \begin{itemize}
+        \setlength\itemsep{0.8em} % Espacement pour aérer la liste
+        
+        \item \textbf{Valorisation des Données Locales :} \\
+        \small \textit{Utilisation du \textbf{NLP (Traitement du Langage Naturel)} pour adapter l'indexation aux spécificités linguistiques des données locales (en Wolof,...).}
+        
+        \item \textbf{Modeles capturant la  Sémantique (Intégration IA) :} \\
+        \small \textit{Passage de la recherche par "mots-clés" à la recherche par "sens" grâce aux modèles neuronaux (\textbf{Embeddings, BERT, LLMs}).}
+        
+        \item \textbf{Expérience Utilisateur Augmentée :} \\
+        \small \textit{Mise en place de systèmes de \textbf{recommandation prédictive} et d'interfaces conversationnelles (Chatbots/RAG) pour guider l'utilisateur.}
+        
+        \item \textbf{Approche Expérimentale Hybride :} \\
+        \small \textit{Comparaison des performances entre les modèles classiques (Vectoriel/Probabiliste) et les approches modernes basées sur le \textbf{Deep Learning}.}
+    \end{itemize}
+\end{frame}
+	% =====================
+	\section{Conclusion}
+	% =====================
+	
+	\begin{frame}{Conclusion }
+    
+    % PARTIE 1 : LE CONSTAT (Texte surligné 1)
+    \begin{cambridgebox}[\textbf{Un succès confirmé}]
+        Après 60 ans de recherche, les \textbf{techniques statistiques} (vectorielles/probabilistes) se sont avérées être les approches les plus efficaces pour gérer la complexité du langage humain.
+    \end{cambridgebox}
+
+    \vspace{0.3cm}
+
+    \begin{itemize}
+        \setlength\itemsep{0.8em} % Aère la liste
+        
+        \item \textbf{Une technologie omniprésente :} \\
+        \small \textit{La \textbf{RI} ne sert plus seulement aux bibliothèques, mais pilote le Web, les filtres anti-spam et les systèmes de veille stratégique.}
+        
+        \item \textbf{Le défi de la "Croissance Exponentielle" :} \\
+        \small \textit{Face à l'explosion du volume de données , le rôle de la RI devient \textbf{vital} pour éviter la surcharge informationnelle.}
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \centering
+    \textit{\textcolor{darkred}{"Plus il y a d'informations, plus la capacité à les filtrer devient précieuse."}}
+\end{frame}
+
+
+    \section{}
+	% =====================
+	\begin{frame}
+            \begin{thebibliography}{99} 
+                
+                % 1. L'ARTICLE DE BASE (Celui que vous présentez)
+                \bibitem{main}
+                \textbf{Kuyoro S. O., Awodele O., Ibikunle F. A. \& Abel S. B.}
+                \newblock \textit{Information Retrieval: An Overview - Article 8} (\textlatin{\url{www.ijarcs.info}}).
+                
+                \end{thebibliography}
+
+            \vspace{4cm}
+		\centering
+		\Huge Merci pour votre attention  \\ \textbf{JËRËJËF !}
+	\end{frame}
+	
+	% =====================
+\end{document}

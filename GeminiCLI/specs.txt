@@ -1,0 +1,156 @@
+REPUBLIQUE DU SENEGAL
+Un Peuple – Un But – Une Foi
+MINISTERE DE L’ENSEIGNEMENT SUPERIEUR DE LA RECHERCHE ET DE L’INNOVATION
+UNIVERSITÉ GASTON BERGER DE SAINT-LOUIS
+
+UFR DE SCIENCES APPLIQUEES ET DE TECHNOLOGIES
+
+Document des Spécifications
+fonctionnelles
+Membres :
+Mouhamadou Gueye
+
+P31 2127
+
+Yaye Fatou Zango
+
+P31 2365
+
+Ameth Dang
+
+P31 2136
+
+Fanta Tambedou
+
+P31 2030
+
+Aida Sy Niang
+
+P31 2163
+
+Introduction
+
+Le présent projet, s'inscrit dans le cadre du travail pratique de l'unité d'enseignement Génie
+logiciel et Gestion de projet ou il est question pour nous d'appliquer les différentes notions
+théoriques du cours pour le suivi et la réalisation d'un projet de groupe (5 étudiants) dont le
+problème est identifié dans notre environnement. Au vu des difficultés rencontrées dans le
+campus social par les étudiants Sanarois et le CROUS en ce qui concerne le paiement des
+chambres. Partant de là, et au regard de la vulgarisation des technologies de l'information et
+de la communication, nous avons décidé de proposer comme solution à ce problème la
+réalisation d'une application web et mobile de paiement en ligne.
+I.
+
+Présentation du projet
+
+a. Description
+Le projet vise à moderniser les processus de gestion financière des logements étudiants, à offrir une
+plateforme conviviale aux étudiants pour gérer leurs paiements, et à fournir aux administrateurs les
+outils nécessaires pour une gestion transparente et efficace des finances liées aux chambres
+universitaires.
+b. Objectif
+Ce logiciel va permettre aux étudiants de payer leurs chambres sans se déplacer mais aussi de
+numériser les données. On a constaté que les agents du Crous continuent à utiliser des cahiers
+d’enregistrement ou les données ne sont pas sécurisées par exemple en cas d’incendie toutes les
+données seront perdues alors que si on utilise un logiciel qui permet de stocker les données
+beaucoup de risques seraient évitables .
+c. Identification
+
+Acteurs
+
+Description
+
+ADMINISTRATEUR
+
+Il a tous les droits sur l’application
+
+ETUDIANT
+
+Il est l’utilisateur principal de l’application . Il
+l’utilise pour s’informer, payer son loyer
+,demander un logement ,consulter son historique
+de paiement et
+
+SERVICE D’HEBERGEMENT
+
+Il assure la gestion des chambres , du loyer et des
+notifications de paiement .
+
+II.
+
+Fonctionnalités attendues
+
+Modules
+
+Fonctionnalités
+
+Acteurs concernés
+
+Créer compte
+
+Admin, service d’hébergement
+
+Activer compte
+
+Etudiant
+
+Connexion
+
+Etudiant
+
+Mots de passe oublié
+
+Etudiant
+
+Suppression de compte
+
+Admin , service d’hébergement
+
+Paiement loyer
+
+Etudiant, service d’ébergement
+
+Notification de paiement
+
+Etudiant, service d’ébergement
+
+Historique de paiement
+
+Etudiant, service d’ébergement
+
+Gestion des utilisateurs
+
+Gestion des paiements
+
+III.
+
+Diagrammes
+
+-Diagramme de cas d’utilisation :
+
+S'i nform er
+
+ET UDIANT
+<<i ncl ude>>
+Payer Loyer
+<<i ncl ude>>
+Genener un qui ttus de
+recouvrem ent
+
+<<i ncl ude>>
+S'authenti fi er
+<<i ncl ude>>
+
+Dem ander l ogem ent
+<<i ncl ude>>
+
+<<i ncl ude>>
+Generer pai em ent
+
+SERVICE D'
+HEBERGEM ENT
+
+Gerer cham bre
+
+Diagramme de cas d’utilisation
+
+

@@ -1,0 +1,382 @@
+% \documentclass[10pt,a4paper]{abstbook}
+\documentclass[10pt, a4paper, oldfontcommands]{memoir}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage{mlmodern}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel} % Adapté pour le français
+
+% --- Mise en page (Layout) ---
+% memoir permet de définir les marges très précisément
+\setlrmarginsandblock{3cm}{2.5cm}{*} % {Marge intérieure}{Marge extérieure}{ratio}
+\setulmarginsandblock{3cm}{3cm}{*}   % {Haut}{Bas}{ratio}
+\checkandfixthelayout                % Toujours appeler ceci après avoir changé le layout
+
+% --- Style des chapitres ---
+% Il existe de nombreux styles intégrés : demo, bianchi, bringhurst, chappell, etc.
+\chapterstyle{madsen} 
+
+% --- Style des pages (en-têtes et pieds de page) ---
+\makepagestyle{monstyle}
+\makeevenhead{monstyle}{\thepage}{}{\itshape\leftmark}
+\makeoddhead{monstyle}{\itshape\rightmark}{}{\thepage}
+\pagestyle{monstyle}
+
+
+
+\title{Compréhension de l'architecture U-Net}
+\author{Mouhamadou Gueye}
+\date{}
+
+\begin{document}
+\maketitle
+
+La compréhension des réseaux de neurones convolutifs (\textbf{CNN}) a radicalement évolué depuis l'introduction de l'architecture U-Net en 2015 par \textbf{Olaf Ronneberger, Philipp Fischer} et \textbf{Thomas Brox} de l'Université de Fribourg. [1, 2] Initialement conçue pour répondre aux exigences de la segmentation d'images biomédicales, cette architecture est devenue le standard de référence pour toute tâche nécessitant une localisation précise au niveau du pixel. [3, 4] Le nom « U-Net » provient de la forme symétrique de son architecture, qui ressemble à la lettre « U » lorsqu'elle est représentée graphiquement, composée d'un chemin de contraction (encodeur) et d'un chemin d'expansion (décodeur) reliés par des connexions sautées (skip connections). [3, 5, 6] Cette structure permet au réseau de capturer simultanément le contexte global et les détails spatiaux fins, une prouesse qui était auparavant difficile à réaliser avec les approches par fenêtre glissante. [1, 7]
+
+\section*{  \centering I. Genèse Historique et Contexte de l’Émergence de U-Net}
+
+Le développement de U-Net s'inscrit dans un contexte où les réseaux de neurones profonds commençaient à surpasser les méthodes traditionnelles dans les tâches de reconnaissance visuelle, mais se heurtaient à des obstacles majeurs en imagerie médicale. [7, 8] Jusqu'en 2015, l'utilisation prédominante des CNN pour la segmentation d'images reposait sur une approche de classification par fenêtre glissante (sliding-window). [9, 10] Dans ce paradigme, le réseau prédisait l'étiquette de classe de chaque pixel en prenant comme entrée un petit patch (fenêtre) local autour de ce pixel. [2, 8]
+
+\subsection*{Les Limitations des Méthodes par Fenêtre Glissante}
+
+L'approche par fenêtre glissante présentait deux inconvénients majeurs qui ont motivé la recherche de solutions plus élégantes. Premièrement, elle était extrêmement lente car le réseau devait être exécuté séparément pour chaque patch, avec une redondance de calcul massive due au chevauchement des fenêtres. [1, 9] Deuxièmement, il existait un compromis inévitable entre la précision de la localisation et l'utilisation du contexte. [1, 7] Des patchs plus larges permettaient de voir plus de contexte mais augmentaient l'imprécision de localisation en raison des couches de pooling successives, tandis que des patchs plus petits sacrifiaient le contexte au profit de la précision locale. [1, 11]
+
+\subsection*{Le Défi ISBI 2012 et l’Impulsion vers les FCN}
+
+L'origine directe de U-Net peut être tracée jusqu'au défi ISBI 2012 portant sur la segmentation des structures neuronales dans les piles de microscopie électronique (EM). [9, 12] Ce défi a mis en lumière la nécessité d'algorithmes capables de traiter des structures complexes avec très peu de données d'entraînement annotées. [1, 7] Ronneberger et ses collègues se sont appuyés sur le concept de « réseau entièrement convolutif » (Fully Convolutional Network ou FCN) introduit par Long et al., qui remplaçait les couches entièrement connectées par des convolutions pour produire des sorties spatiales. [8, 10, 13]
+
+U-Net a modifié et étendu cette architecture FCN pour qu'elle fonctionne avec très peu d'images d'entraînement et produise des segmentations plus précises. [8, 10] En 2015, le réseau a remporté le Grand Challenge de détection automatisée des caries en radiographie bitewing et le Cell Tracking Challenge lors de l'ISBI, surpassant les méthodes existantes par une marge significative. [2, 9]
+
+\begin{table}[htbp]
+    \begin{tabular}{lp{10cm}}
+        \toprule
+        \textbf{Jalons Historiques de U-Net} & \textbf{Description et Impact} \\
+        \midrule
+Prédécesseurs (pre-2015) & Réseaux par fenêtre glissante (Ciresan et al.) ; limitations en vitesse et contexte. [9, 13] \\
+Concept FCN (2014-2015) & Introduction des réseaux entièrement convolutifs pour la segmentation sémantique. [8, 10] \\
+Publication U-Net (2015) & Article fondateur par Ronneberger et al. à MICCAI 2015. [1, 9] \\
+Compétitions ISBI (2015) & Victoire dans les catégories microscopique à contraste de phase et DIC. [9, 13] \\
+Consécration (2018-2021) & Évolution vers nnU-Net, 3D U-Net et intégration des Transformers. [14, 15] \\
+\bottomrule
+\end{tabular}
+\caption{Jalons historiques de U-Net.}
+\end{table}
+
+\section*{\centering II. Définition Conceptuelle et Philosophie de la Segmentation Pixélique}
+
+La segmentation d'image, au sens de U-Net, consiste à assigner une étiquette de classe à chaque pixel d'une image d'entrée. [3, 16] Contrairement à la classification d'image, où la sortie est un scalaire ou un vecteur de probabilités pour l'ensemble de l'image, la segmentation produit une carte de même dimension spatiale que l'entrée. [4, 17]
+
+\subsection*{La Segmentation Sémantique vs Localisation}
+
+U-Net combine deux objectifs souvent contradictoires dans les réseaux profonds : la capture du contexte (ce qu'est l'objet) et la localisation précise (où se trouve l'objet). [1, 11, 18] Pour atteindre cet équilibre, l'architecture utilise une structure symétrique où le décodeur n'est pas simplement une série de couches de sur-échantillonnage, mais un chemin riche en caractéristiques qui propage l'information contextuelle vers les couches de haute résolution. [1, 8]
+
+La définition technique de U-Net repose sur trois piliers fondamentaux :
+
+\begin{enumerate}
+\item \textbf{L'architecture entièrement convolutive} : L'absence totale de couches entièrement connectées permet au réseau de traiter des images de n'importe quelle taille et de produire une sortie dont les dimensions sont liées linéairement à l'entrée. [10, 19, 20]
+
+\item \textbf{La symétrie contractante-expansive} : Le chemin d'expansion comporte un grand nombre de canaux de caractéristiques, ce qui permet au réseau de propager les informations de classe vers les couches supérieures. [1, 8, 13]
+
+\item \textbf{Le mécanisme de skip connections} : La fusion directe des caractéristiques de l'encodeur avec celles du décodeur permet de compenser la perte d'informations spatiales due aux opérations de pooling. [3, 5, 21]
+\end{enumerate}
+
+\subsection*{Importance du Contexte et de la Localisation en Imagerie Médicale}
+
+Dans le diagnostic médical, la précision au pixel est impérative. Par exemple, lors de la segmentation d'une tumeur dans une IRM cérébrale, une erreur de quelques millimètres dans la délimitation peut fausser le plan de traitement chirurgical ou la radiothérapie. [16, 20, 22] U-Net répond à cette exigence en permettant une « segmentation sans couture » de grandes images grâce à une stratégie de tuilage, assurant que même les structures aux bordures des images sont correctement interprétées en utilisant le contexte environnant extrapolé. [8, 13, 21]
+
+\section*{ \centering III. Architecture Détaille : L'Anatomie du Réseau U-Net}
+
+L'architecture U-Net est composée de 23 couches convolutives au total. [1, 7, 13] Elle se divise en deux parties symétriques reliées par un goulot d'étranglement (bottleneck).
+
+\subsection*{1. Le Chemin de Contraction (Encodeur)}
+
+Le chemin de contraction suit la hiérarchie classique d'un réseau convolutif pour l'extraction de caractéristiques. Il est conçu pour réduire la résolution spatiale tout en augmentant la profondeur des caractéristiques, capturant ainsi le « quoi » de l'image. [3, 5, 23]
+
+Chaque niveau de l'encodeur se compose de :
+
+\begin{itemize}
+\item Deux Convolutions 3×3 successives : Ces convolutions ne sont pas complétées par un remboursage (unpadded convolutions). Par conséquent, chaque convolution réduit les dimensions de l'image de 2 pixels par axe. [1, 6, 13]
+\item Fonction d'Activation ReLU : Appliquée après chaque convolution pour introduire la non-linéarité. [1, 5, 24]
+\item Max Pooling 2×2 avec Stride 2 : Cette opération de sous-échantillonnage réduit de moitié la hauteur et la largeur de la carte de caractéristiques. [1, 3, 7]
+\item Doublement des Canaux : À chaque étape de pooling, le nombre de canaux de caractéristiques est doublé (commençant par 64, puis 128, 256, et 512). [1, 6, 13]
+\end{itemize}
+
+\subsection*{2. Le Goulot d'Étranglement (Bottleneck)}
+
+Au point le plus bas du « U », le réseau possède une couche de transition qui ne subit pas de pooling immédiat. Cette section contient deux convolutions 3×3 avec 1024 canaux de caractéristiques, représentant la forme la plus compressée et la plus abstraite de l'information visuelle. [3, 5, 23]
+
+\subsection*{3. Le Chemin d'Expansion (Décodeur)}
+
+Le chemin d'expansion a pour mission de reconstruire la carte de segmentation spatiale à partir des caractéristiques abstraites du bottleneck, en récupérant progressivement la résolution. [5, 6, 21]
+
+Chaque étape de l'expansive path comprend :
+
+\begin{itemize}
+\item Sur-échantillonnage (Upsampling) : Généralement réalisé par une convolution transposée 2×2 (up-convolution) qui double la résolution spatiale et divise par deux le nombre de canaux. [1, 3, 6]
+\item Concatenation des Caractéristiques : La carte de caractéristiques sur-échantillonnée est fusionnée avec la carte correspondante provenant de l'encodeur (skip connection). Comme les convolutions de l'encodeur sont non-rembourrées, la carte de l'encodeur doit être rognée (cropping) pour correspondre exactement à la taille de la carte du décodeur. [1, 6, 13]
+\item Deux Convolutions 3×3 : Suivies de ReLU, ces couches affinent les caractéristiques combinées pour produire une représentation spatiale plus riche. [1, 3, 13]
+\end{itemize}
+
+\subsection*{4. La Couche de Sortie}
+
+La couche finale utilise une convolution 1×1 pour projeter le vecteur de caractéristiques de 64 composantes (au dernier niveau du décodeur) vers le nombre de classes souhaité. [1, 5, 7] Pour une segmentation binaire, la sortie est une carte de probabilité unique où chaque valeur indique l'appartenance d'un pixel à l'objet ou au fond. [5, 21]
+
+\begin{table}[htbp]
+\begin{tabular}{lcc}
+\toprule
+\textbf{Étage} & \textbf{Nombre de Filtres (Original)} & \textbf{Résolution (Exemple 572×572)} \\
+\midrule
+Entrée                 & 1 (Grayscale) / 3 (RGB) & 572$\times$572 \\
+Étage 1 (Encodeur)     & 64                       & 568$\times$568 (après convs) \\
+Étage 2 (Encodeur)     & 128                      & 280$\times$280 \\
+Étage 3 (Encodeur)     & 256                      & 136$\times$136 \\
+Étage 4 (Encodeur)     & 512                      & 64$\times$64 \\
+Bottleneck             & 1024                     & 28$\times$28 \\
+Sortie Finale          & N classes                & 388$\times$388 \\
+\bottomrule
+\end{tabular}
+\caption{Spécifications des filtres par étage.}
+\end{table}
+
+L'utilisation de convolutions sans rembourrage explique pourquoi la sortie (388×388) est plus petite que l'entrée (572×572). Cette décision de conception évite les artefacts de bordure liés au padding nul, mais nécessite la stratégie de tuilage par miroir pour traiter des images entières. [1, 7, 13]
+
+\section*{\centering IV. Implémentation Algorithmique et Stratégies d'Entraînement}
+
+L'efficacité de U-Net ne repose pas seulement sur son architecture, mais sur une méthodologie d'entraînement rigoureuse adaptée aux petits jeux de données. [2, 20, 21]
+
+\subsection*{1. Initialisation des Poids et Optimisation}
+
+Pour un réseau profond comme U-Net, l'initialisation des poids est cruciale pour éviter l'instabilité des gradients. Les auteurs recommandent de tirer les poids initiaux d'une distribution gaussienne avec un écart-type de \( \sqrt{2/N} \), où \(N\) représente le nombre de nœuds entrants d'un neurone (initialisation de He/Kaiming). [1, 2, 24]
+
+Le modèle utilise la descente de gradient stochastique (SGD) avec une valeur de momentum élevée de 0,99. [1, 7, 21] L'idée est d'utiliser des tuiles d'entrée larges plutôt que des lots (batches) de grande taille pour maximiser l'utilisation de la mémoire GPU, réduisant souvent la taille du lot à une seule image. [1, 13] Le momentum élevé permet à un grand nombre d'échantillons précédemment vus d'influencer la mise à jour actuelle, stabilisant ainsi l'apprentissage. [1, 13, 21]
+
+\subsection*{2. La Fonction de Perte Cross-Entropy Pondérée}
+
+En segmentation cellulaire, l'un des plus grands défis est la séparation des objets qui se touchent. [2, 13] Pour forcer le réseau à apprendre les petites bordures de séparation, une carte de poids \(w(\mathbf{x})\) est introduite dans la fonction de perte cross-entropy. [1, 2, 24]
+
+La fonction d'énergie est définie par :
+\[
+E = \sum_{\mathbf{x} \in \Omega} w(\mathbf{x}) \, \log(p_{l(\mathbf{x})}(\mathbf{x}))
+\]
+
+La carte de poids \(w(\mathbf{x})\) est calculée comme suit :
+\[
+w(\mathbf{x}) = w_c(\mathbf{x}) + w_0 \cdot \exp\left( -\frac{(d_1(\mathbf{x}) + d_2(\mathbf{x}))^2}{2\sigma^2} \right)
+\]
+où \(w_c(\mathbf{x})\) équilibre les fréquences des classes, \(d_1(\mathbf{x})\) est la distance au bord de la cellule la plus proche et \(d_2(\mathbf{x})\) la distance au bord de la deuxième cellule la plus proche. [1, 24, 25] Cette formule pénalise lourdement le réseau s'il échoue à prédire le mince espace entre deux cellules, garantissant une segmentation d'instance robuste. [1, 2, 24]
+
+\subsection*{3. Augmentation de Données par Déformations Élastiques}
+
+L'imagerie médicale souffre chroniquement d'un manque de données annotées. Pour pallier cela, U-Net utilise une stratégie d'augmentation de données agressive, particulièrement les déformations élastiques. [1, 7, 20] Les tissus biologiques sont naturellement sujets à des variations de forme et de texture ; simuler ces déformations permet au réseau d'apprendre l'invariance structurelle. [7, 24]
+
+Le processus de déformation élastique suit ces étapes :
+\begin{itemize}
+\item Génération de vecteurs de déplacement aléatoires sur une grille grossière (ex: 3×3). [1, 2]
+\item Échantillonnage des déplacements à partir d'une distribution gaussienne avec un écart-type de 10 pixels. [1, 2]
+\item Calcul des déplacements par pixel via une interpolation bicubique. [1, 2]
+\end{itemize}
+Grâce à cette technique, U-Net peut être entraîné avec seulement quelques dizaines d'images tout en atteignant des performances de pointe. [7, 8, 19]
+
+\section*{\centering V. Exemples d'Applications et Résultats Expérimentaux}
+
+Les performances de U-Net ont été validées sur une variété de modalités d'imagerie, démontrant sa polyvalence exceptionnelle.
+
+\subsection*{1. Segmentation de Structures Neuronales (Microscopie Électronique)}
+
+Sur le jeu de données EM de l'ISBI 2012, U-Net a atteint une erreur de gauchissement (warping error) de 0,0003529 et une erreur de Rand de 0,0382. [2, 7, 8] Ces métriques sont cruciales en neuroanatomie pour reconstruire les connectomes cérébraux. L'erreur de gauchissement est particulièrement importante car elle tolère les petits déplacements de bordure tout en pénalisant sévèrement les déconnexions topologiques (scissions ou fusions erronées d'axones). [26, 27]
+
+\subsection*{2. Segmentation de Cellules HeLa (Microscopie DIC)}
+
+Dans la microscopie à contraste d'interférence différentielle (DIC), les cellules HeLa présentent des bordures floues et un faible contraste. U-Net a obtenu un score IOU (Intersection over Union) moyen de 77,5\%, surpassant largement l'algorithme de fenêtre glissante qui plafonnait à 46\%. [2, 7]
+
+\subsection*{3. Microscopie à Contraste de Phase}
+
+Pour les cellules Glioblastoma-astrocytoma (U373) enregistrées par microscopie à contraste de phase, U-Net a atteint un IOU de 92\%, contre 83\% pour les meilleures méthodes précédentes. [2, 8, 24]
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lllc}
+\toprule
+\textbf{Jeu de Données} & \textbf{Méthode} & \textbf{Métrique} & \textbf{Score} \\
+\midrule
+ISBI 2012 (Neuronal)  & U-Net          & Warping Error & 0.00035 [2, 8] \\
+PhC-C2DH-U373          & U-Net          & mIOU          & 92.0\% [2, 24] \\
+DIC-Hela               & U-Net          & mIOU          & 77.5\% [2, 7] \\
+DIC-Hela               & Sliding Window & mIOU          & 46.0\% [2, 7] \\
+\bottomrule
+\end{tabular}
+\caption{Performances de U-Net sur différents jeux de données.}
+\end{table}
+
+\subsection*{4. Au-delà du Biomédical : Télédétection et Conduite Autonome}
+
+Bien que conçu pour la médecine, U-Net est largement utilisé dans :
+\begin{itemize}
+\item Imagerie Satellite : Classification de l'occupation des sols, segmentation de routes et de bâtiments. [16, 20, 23]
+\item Agriculture : Distinction entre cultures, sol et mauvaises herbes pour l'épandage ciblé. [16, 23]
+\item Conduite Autonome : Segmentation des voies et identification des obstacles en temps réel. [16, 21, 22]
+\end{itemize}
+
+\section*{\centering VI. Évolution et Variantes Contemporaines de U-Net}
+
+Depuis 2015, l'architecture a été affinée pour répondre à de nouveaux défis technologiques et structurels.
+
+\subsection*{1. 3D U-Net : Vers la Dimensionnalité Volumétrique}
+
+En imagerie médicale, la plupart des scans (IRM, CT) sont des volumes 3D. Le 3D U-Net remplace les opérations 2D par des convolutions et du pooling 3D, permettant de capturer la cohérence spatiale entre les coupes successives. [20, 23, 28] Cette variante est essentielle pour la segmentation d'organes complexes comme la prostate ou le cœur, où la forme 3D est un descripteur critique. [20, 28, 29]
+
+\subsection*{2. U-Net++ : La Réduction de l'Écart Sémantique}
+
+Le modèle U-Net++ (ou Nested U-Net) introduit des chemins de saut imbriqués et denses. L'idée est que la fusion directe entre l'encodeur et le décodeur dans le U-Net original peut être difficile si leurs caractéristiques sont trop éloignées sémantiquement. [30, 31] U-Net++ ajoute des sous-réseaux convolutifs au milieu des skip connections pour lisser cette transition, améliorant ainsi la précision sur les objets de tailles variées. [20, 30, 31]
+
+\subsection*{3. Attention U-Net}
+
+L'Attention U-Net intègre des portes d'attention (attention gates) au niveau des skip connections. Ces portes permettent au modèle de supprimer les réponses dans les régions non pertinentes de l'image (le bruit de fond) et de se concentrer sur les structures d'intérêt. [3, 23, 32] Cela réduit les faux positifs dans les zones anatomiquement complexes. [32, 33]
+
+\subsection*{4. nnU-Net : L'État de l'Art Automatisé}
+
+L'innovation la plus significative de ces dernières années est sans doute le nnU-Net (« no-new-UNet »). Développé par Isensee et al., ce cadre ne modifie pas fondamentalement l'architecture mais automatise entièrement le cycle de vie du modèle. [14, 15, 34] Le nnU-Net analyse le jeu de données cible et configure automatiquement le prétraitement (ré-échantillonnage, normalisation), l'architecture (nombre de couches, taille des filtres) et l'entraînement (augmentation, perte). [14, 35, 36] Il a remporté plus de 23 défis internationaux de segmentation, prouvant qu'une optimisation méticuleuse de l'architecture U-Net classique surpasse souvent les nouvelles inventions plus complexes. [15, 34, 37]
+
+\section*{VII. Intégration des Transformers et Futur de la Segmentation}
+
+L'émergence des Vision Transformers (ViT) a conduit à des modèles hybrides comme TransUNet et Swin-Unet.
+
+\subsection*{TransUNet}
+
+TransUNet utilise un Transformer comme encodeur pour capturer les dépendances globales (le contexte à longue distance que les convolutions peinent à voir) et un décodeur CNN pour assurer une localisation précise. [38, 39, 40] Cette approche est particulièrement efficace pour segmenter des organes multiples qui ont des relations spatiales fixes (ex: la position du foie par rapport à l'estomac). [40, 41]
+
+\subsection*{Swin-Unet}
+
+Swin-Unet est une version purement basée sur les Transformers, organisée en structure U-Net. Elle utilise des fenêtres décalées (Shifted Windows) pour calculer l'attention, ce qui permet une modélisation hiérarchique sans les limitations de voisinage local des noyaux de convolution. [28, 38, 42] Bien que prometteurs, ces modèles nécessitent souvent des jeux de données beaucoup plus larges que le U-Net original pour être pleinement efficaces. [38, 39]
+
+\section*{\centering VIII. Analyse Critique des Fonctions de Perte}
+
+Le choix de la perte est déterminant pour la convergence du modèle, surtout face au déséquilibre des classes (peu de pixels d'objet, beaucoup de fond). [43, 44, 45]
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Fonction de Perte} & \textbf{Usage Idéal} & \textbf{Avantages / Inconvénients} \\
+\midrule
+Cross-Entropy (CE) & Données équilibrées & Stable, mais sensible aux classes majoritaires. [17, 44, 45] \\
+Dice Loss & Déséquilibre de classes & Maximise directement le chevauchement ; peut être instable. [43, 45, 46] \\
+Focal Loss & Exemples difficiles & Donne plus de poids aux pixels mal classés. [43, 44, 46] \\
+Tversky Loss & Contrôle des FP/FN & Permet de privilégier le rappel ou la précision. [44, 45] \\
+Combo (Dice + CE) & Standard moderne & Recommandé par nnU-Net pour la robustesse générale. [14, 44, 46] \\
+\bottomrule
+\end{tabular}
+\caption{Fonctions de perte couramment utilisées avec U-Net.}
+\end{table}
+
+\section*{IX. Conclusion : L'Héritage de U-Net}
+
+U-Net a fondamentalement changé la manière dont nous abordons la vision par ordinateur dans les domaines de haute précision. En introduisant la symétrie entre l'extraction de contexte et la reconstruction spatiale via les skip connections, Olaf Ronneberger et son équipe ont créé une architecture qui est à la fois mathématiquement élégante et pratiquement imbattable dans de nombreux scénarios. [1, 8, 10]
+
+L'héritage de U-Net ne réside pas seulement dans son architecture en « U », mais dans sa philosophie d'utilisation intelligente des données : l'augmentation par déformations élastiques, la stratégie de tuilage par miroir et la pondération des bordures sont autant de techniques qui restent essentielles aujourd'hui. [1, 2, 7] Alors que les Transformers et les modèles de diffusion (qui utilisent souvent un squelette U-Net pour le débruitage) poussent les frontières de l'intelligence artificielle, U-Net demeure la fondation sur laquelle repose l'avenir de l'analyse d'images automatisée. [4, 40, 42] Pour tout chercheur ou ingénieur en vision par ordinateur, comprendre U-Net n'est pas seulement une leçon d'histoire, c'est la maîtrise de l'outil le plus versatile de la segmentation moderne.
+
+\begin{thebibliography}{99}
+
+\bibitem{1} U-Net: Convolutional Networks for Biomedical Image Segmentation | Pixels \& Predictions, \url{https://www.sfu.ca/~kabhishe/posts/posts/summary_miccai_unet_2015/}
+
+\bibitem{2} Paper Breakdown : U-Net (Convolutional Networks for Biomedical ..., \url{https://medium.com/@pranjalkhadka/paper-breakdown-u-net-convolutional-networks-for-biomedical-image-segmentation-2fc474b64d12}
+
+\bibitem{3} U-Net Architecture Explained: A Simple Guide with PyTorch Code | by Abhishek - Medium, \url{https://medium.com/@AIchemizt/u-net-architecture-explained-a-simple-guide-with-pytorch-code-fc33619f2b75}
+
+\bibitem{4} Explained Mathematically. U-Nets were originally developed for… | by Swastikp - Medium, \url{https://medium.com/@swastikp/u-net-789146d96269}
+
+\bibitem{5} U-Net Architecture Explained - GeeksforGeeks, \url{https://www.geeksforgeeks.org/machine-learning/u-net-architecture-explained/}
+
+\bibitem{6} Introduction to U-Net for Image Segmentation | by Francesco Franco | AI Mind, \url{https://pub.aimind.so/introduction-to-u-net-for-image-segmentation-eb73b71fddfa}
+
+\bibitem{7} U-Net: Convolutional Networks for Biomedical Image Segmentation | AI-SCHOLAR, \url{https://ai-scholar.tech/en/articles/computer-vision/u-net}
+
+\bibitem{8} NN-UNet with Noisy Student Training - OpenReview, \url{https://openreview.net/pdf?id=bTPf4-Exeu}
+
+\bibitem{9} U-Net: Convolutional Networks for Biomedical Image Segmentation, \url{https://lmb.informatik.uni-freiburg.de/people/ronneber/u-net/}
+
+\bibitem{10} U-Net - Wikipedia, \url{https://en.wikipedia.org/wiki/U-Net}
+
+\bibitem{11} Automated GI Tract Segmentation with U-Net: A Comparative Study of Loss Functions - JAIT, \url{https://www.jait.us/articles/2024/JAIT-V15N12-1304.pdf}
+
+\bibitem{12} Segmentation of neuronal structures in EM stacks challenge - ISBI 2012 - Fiji, \url{https://imagej.net/events/isbi-2012-segmentation-challenge}
+
+\bibitem{13} U-Net: Convolutional Networks for Biomedical Image Segmentation - arXiv, \url{https://arxiv.org/pdf/1505.04597}
+
+\bibitem{14} The Ultimate Guide to nnU-Net for State of the Art Image ..., \url{https://towardsdatascience.com/the-ultimate-guide-to-nnu-net-for-state-of-the-art-image-segmentation-6dda7f44b935/}
+
+\bibitem{15} nnU-Net: Further Automating Biomedical Image Autosegmentation - PMC - NIH, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC7983725/}
+
+\bibitem{16} A guide on U-Net architecture and its applications - Ultralytics, \url{https://www.ultralytics.com/blog/a-guide-on-u-net-architecture-and-its-applications}
+
+\bibitem{17} Understanding U-Net | Towards Data Science, \url{https://towardsdatascience.com/understanding-u-net-61276b10f360/}
+
+\bibitem{18} U-Net Architecture For Image Segmentation | DigitalOcean, \url{https://www.digitalocean.com/community/tutorials/unet-architecture-image-segmentation}
+
+\bibitem{19} U- Net: Convolutional Networks for Biomedical Image Segmentation - Semantic Scholar, \url{https://www.semanticscholar.org/paper/U-Net%3A-Convolutional-Networks-for-Biomedical-Image-Ronneberger-Fischer/6364fdaa0a0eccd823a779fcdd489173f938e91a}
+
+\bibitem{20} Why U-Net Exels in Biomedical Image Segmentation - Excelra, \url{https://www.excelra.com/blogs/u-net-biomedical-image-segmentation/}
+
+\bibitem{21} U-Net. U-Net: Smarter Segmentation with... | by Anjali Kakde - Medium, \url{https://medium.com/@anjalikakde48/u-net-58fdb04d47a}
+
+\bibitem{22} U-Net: The Definition, Use Case, and Relevance for Enterprises in Biomedical Image Segmentation - Iterate.ai, \url{https://www.iterate.ai/ai-glossary/unet-biomedical-image-segmentation}
+
+\bibitem{23} Understanding U-Net Architecture in Deep Learning - Great Learning, \url{https://www.mygreatlearning.com/blog/u-net-architecture/}
+
+\bibitem{24} Paper Review - UNet | Ian DLog, \url{https://hoya9802.github.io/paper-review/UNet/}
+
+\bibitem{25} Creating a weight map from a binary image (U-net paper)? - ResearchGate, \url{https://www.researchgate.net/post/Creating-a-weight-map-from-a-binary-image-U-net-paper}
+
+\bibitem{26} Hierarchical level features based trainable segmentation for electron microscopy images, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC369808/}
+
+\bibitem{27} Segmentation of Neuronal Structures Using SARSA (A)-Based Boundary Amendment with Reinforced Gradient-Descent Curve Shape Fitting | PLOS One - Research journals, \url{https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0090873}
+
+\bibitem{28} From U-Net to Swin-Unet Transformers: The Next-Generation Advances in Brain Tumor Segmentation with Deep Learning - Scirp.org, \url{https://www.scirp.org/journal/paperinformation?paperid=144861}
+
+\bibitem{29} Comparisons of 3D U-net, nnU-Net, and the proposed method. Bold... - ResearchGate, \url{https://www.researchgate.net/figure/Comparisons-of-3D-U-net-nnU-Net-and-the-proposed-method-Bold-indicates-the-best-result-tbl4_375157726}
+
+\bibitem{30} Rethinking the U-Net, ResUnet, and U-Net3+ architectures with dual skip connections for building footprint extraction - SciSpace, \url{https://scspace.com/pdf/rethinking-the-u-net-resunet-and-u-net3-architectures-with-1cees28r.pdf}
+
+\bibitem{31} COMPARATIVE ANALYSIS OF U-NET, U-NET++, TRANSUNET AND SWIN-UNET FOR LUNG X-RAY SEGMENTATION - ResearchGate, \url{https://www.researchgate.net/publication/382013447_COMPARATIVE_ANALYSIS_OF_U-NET_U-NET_TRANSUNET_AND_SWIN-UNET_FOR_LUNG_X-RAY_SEGMENTATION}
+
+\bibitem{32} MEASegNet: 3D U-Net with Multiple Efficient Attention for Segmentation of Brain Tumor Images - MDPI, \url{https://www.mdpi.com/2076-3417/15/7/3791}
+
+\bibitem{33} Comparison results of UNet, ResUNet, Attention UNet, MedT, UNet... | Download Scientific Diagram - ResearchGate, \url{https://www.researchgate.net/figure/Comparison-results-of-UNet-ResUNet-Attention-UNet-MedT-UNet-MALUNet-EGE-UNet_tbl7_382183734}
+
+\bibitem{34} nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation - PubMed, \url{https://pubmed.ncbi.nlm.nih.gov/33288961/}
+
+\bibitem{35} Enhancing nnU-Net for Improved Medical Image Segmentation: A Comparative Study with TotalSegmentator - SciTePress, \url{https://www.scitepress.org/Paper/2024/135151/135151.pdf}
+
+\bibitem{36} (Open Access) nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation (2021) | Fabian Isensee | 5262 Citations - SciSpace, \url{https://scspace.com/papers/nnu-net-a-self-configuring-method-for-deep-learning-based-3lokzwh6x3}
+
+\bibitem{37} nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation | Springer Nature Experiments, \url{https://experiments.springernature.com/articles/10.1038/s41592-020-01008-2}
+
+\bibitem{38} Going Beyond U-Net: Assessing Vision Transformers for Semantic Segmentation in Microscopy Image Analysis - arXiv, \url{https://arxiv.org/html/2409.16940v1}
+
+\bibitem{39} TransUNet+: Redesigning the skip connection to enhance features in medical image segmentation | Request PDF - ResearchGate, \url{https://www.researchgate.net/publication/363303472_TransUNet_Redesigning_the_skip_connection_to_enhance_features_in_medical_image_se}
+
+\bibitem{40} Hybrid U-Net Model with Visual Transformers for Enhanced Multi-Organ Medical Image Segmentation - MDPI, \url{https://www.mdpi.com/2078-2489/16/2/111}
+
+\bibitem{41} EG-TransUNet: a transformer-based U-Net with enhanced and guided models for biomedical image segmentation - NIH, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC9989586/}
+
+\bibitem{42} Swin-Unet: Transformer U-Net Model - Emergent Mind, \url{https://www.emergentmind.com/topics/swin-unet}
+
+\bibitem{43} Unified Focal loss: Generalising Dice and cross entropy-based losses to handle class imbalanced medical image segmentation - PMC - NIH, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC8785124/}
+
+\bibitem{44} U-Net Architecture for Prostate Segmentation: The Impact of Loss Function on System Performance - PubMed Central, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC10135670/}
+
+\bibitem{45} Loss Functions for Medical Image Segmentation: A Taxonomy, \url{https://miccai-sb.github.io/materials/Ma2019.pdf}
+
+\bibitem{46} Step- by- Step Guide: Integrating Focal Loss with Dice and BCE in nnU- Net - Medium, \url{https://medium.com/codex/step-by-step-guide-implementing-focal-loss-in-nn-net-with-weighted-dice-and-bce-losses-44c5692a5e94}
+
+\end{thebibliography}
+
+\end{document}

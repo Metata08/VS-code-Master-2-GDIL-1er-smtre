@@ -1,0 +1,1117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="1.2.2" use-changelog="false" max-obj-count="28"
+	 gen-disabled-objs-code="false" show-sys-schemas-rects="true"
+	 last-position="0,302" last-zoom="0.6" scene-rect="0,0,2891.75,2054.32"
+	 default-schema="public" default-owner="postgres"
+	 layers="Default layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<role name="mg4"
+ superuser="true"
+ inherit="true"
+ login="true"
+ password="********">
+</role>
+
+<database name="lochops" encoding="UTF8" lc-collate="fr_FR.UTF-8" lc-ctype="fr_FR.UTF-8" is-template="false" allow-conns="true">
+	<role name="mg4"/>
+	<tablespace name="pg_default"/>
+</database>
+
+<schema name="public" layers="0" rect-visible="true" fill-color="#e1e1e1" name-color="#000000" sql-disabled="true">
+</schema>
+
+<extension name="postgis" cur-version="3.6.1">
+	<schema name="public"/>
+	<comment> <![CDATA[PostGIS geometry and geography spatial types and functions]]> </comment>
+	<object name="spheroid" type="usertype"/>
+	<object name="spheroid[]" type="usertype"/>
+	<object name="geometry" type="usertype"/>
+	<object name="geometry[]" type="usertype"/>
+	<object name="box3d" type="usertype"/>
+	<object name="box3d[]" type="usertype"/>
+	<object name="box2d" type="usertype"/>
+	<object name="box2d[]" type="usertype"/>
+	<object name="box2df" type="usertype"/>
+	<object name="box2df[]" type="usertype"/>
+	<object name="gidx" type="usertype"/>
+	<object name="gidx[]" type="usertype"/>
+	<object name="geometry_dump" type="usertype"/>
+	<object name="geometry_dump[]" type="usertype"/>
+	<object name="spatial_ref_sys" type="usertype"/>
+	<object name="spatial_ref_sys[]" type="usertype"/>
+	<object name="valid_detail" type="usertype"/>
+	<object name="valid_detail[]" type="usertype"/>
+	<object name="geography" type="usertype"/>
+	<object name="geography[]" type="usertype"/>
+	<object name="geography_columns" type="usertype"/>
+	<object name="geography_columns[]" type="usertype"/>
+	<object name="geometry_columns" type="usertype"/>
+	<object name="geometry_columns[]" type="usertype"/>
+</extension>
+
+<sequence name="model3d_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="model3d" layers="0" collapse-mode="1" max-obj-count="7" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="248.333" y="714"/>
+	<column name="id" not-null="true" sequence="public.model3d_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="description">
+		<type name="text" length="0"/>
+	</column>
+	<column name="file_path" not-null="true">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="format">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="building_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="floor_id">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="model3d_pkey" type="pk-constr" table="public.model3d">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="service_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="service" layers="0" collapse-mode="1" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1847.33" y="1547"/>
+	<column name="id" not-null="true" sequence="public.service_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="code" not-null="true">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="icon_name">
+		<type name="character varying" length="0"/>
+	</column>
+	<constraint name="service_pkey" type="pk-constr" table="public.service">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="service_code_key" type="uq-constr" table="public.service">
+		<columns names="code" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="navedge_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="navedge" layers="0" collapse-mode="1" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="570.333" y="765"/>
+	<column name="id" not-null="true" sequence="public.navedge_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="is_accessible" default-value="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="length_m">
+		<type name="numeric" length="8" precision="2"/>
+	</column>
+	<column name="kind">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="geom">
+		<type name="public.geometry" length="0"/>
+	</column>
+	<column name="node_from_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="node_to_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="navedge_pkey" type="pk-constr" table="public.navedge">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="language" layers="0" collapse-mode="1" max-obj-count="2" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1800.33" y="1398"/>
+	<column name="code" not-null="true">
+		<type name="character varying" length="5"/>
+	</column>
+	<column name="name" not-null="true">
+		<type name="character varying" length="0"/>
+	</column>
+	<constraint name="language_pkey" type="pk-constr" table="public.language">
+		<columns names="code" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="servicetranslation" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1957.33" y="765"/>
+	<column name="service_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="lang_code" not-null="true">
+		<type name="character varying" length="5"/>
+	</column>
+	<column name="label" not-null="true">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="description">
+		<type name="text" length="0"/>
+	</column>
+	<constraint name="servicetranslation_pkey" type="pk-constr" table="public.servicetranslation">
+		<columns names="service_id,lang_code" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="navigationsession" layers="0" collapse-mode="1" max-obj-count="10" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1298.33" y="1634"/>
+	<column name="id" not-null="true" default-value="gen_random_uuid()">
+		<type name="uuid" length="0"/>
+	</column>
+	<column name="created_at" default-value="now()">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="via_qr" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="via_print" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="path_geom">
+		<type name="geometry" length="0" spatial-type="MULTILINESTRING" variation="0" srid="4326"/>
+	</column>
+	<column name="hospital_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="language_code" not-null="true">
+		<type name="character varying" length="5"/>
+	</column>
+	<column name="poi_from_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="poi_to_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="navigationsession_pkey" type="pk-constr" table="public.navigationsession">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="django_migrations" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1301.33" y="977"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="app" not-null="true">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="name" not-null="true">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="applied" not-null="true">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<constraint name="django_migrations_pkey" type="pk-constr" table="public.django_migrations">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="django_migrations_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="django_content_type" layers="0" collapse-mode="1" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="253.333" y="503"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="app_label" not-null="true">
+		<type name="character varying" length="100"/>
+	</column>
+	<column name="model" not-null="true">
+		<type name="character varying" length="100"/>
+	</column>
+	<constraint name="django_content_type_pkey" type="pk-constr" table="public.django_content_type">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="django_content_type_app_label_model_76bd3d3b_uniq" type="uq-constr" table="public.django_content_type">
+		<columns names="app_label,model" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="django_content_type_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="auth_permission" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="2252.33" y="1647"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="name" not-null="true">
+		<type name="character varying" length="255"/>
+	</column>
+	<column name="content_type_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="codename" not-null="true">
+		<type name="character varying" length="100"/>
+	</column>
+	<constraint name="auth_permission_pkey" type="pk-constr" table="public.auth_permission">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="auth_permission_content_type_id_codename_01ab375a_uniq" type="uq-constr" table="public.auth_permission">
+		<columns names="content_type_id,codename" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="auth_permission_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="auth_group" layers="0" collapse-mode="1" max-obj-count="2" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1903.33" y="559"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="name" not-null="true">
+		<type name="character varying" length="150"/>
+	</column>
+	<constraint name="auth_group_pkey" type="pk-constr" table="public.auth_group">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="auth_group_name_key" type="uq-constr" table="public.auth_group">
+		<columns names="name" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="auth_group_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="auth_group_permissions" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="2160.33" y="1351"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="group_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="permission_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="auth_group_permissions_pkey" type="pk-constr" table="public.auth_group_permissions">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="auth_group_permissions_group_id_permission_id_0cd325b0_uniq" type="uq-constr" table="public.auth_group_permissions">
+		<columns names="group_id,permission_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="auth_group_permissions_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="auth_user" layers="0" collapse-mode="1" max-obj-count="13" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="346.333" y="1573"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="password" not-null="true">
+		<type name="character varying" length="128"/>
+	</column>
+	<column name="last_login">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="is_superuser" not-null="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="username" not-null="true">
+		<type name="character varying" length="150"/>
+	</column>
+	<column name="first_name" not-null="true">
+		<type name="character varying" length="150"/>
+	</column>
+	<column name="last_name" not-null="true">
+		<type name="character varying" length="150"/>
+	</column>
+	<column name="email" not-null="true">
+		<type name="character varying" length="254"/>
+	</column>
+	<column name="is_staff" not-null="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="is_active" not-null="true">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="date_joined" not-null="true">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<constraint name="auth_user_pkey" type="pk-constr" table="public.auth_user">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="auth_user_username_key" type="uq-constr" table="public.auth_user">
+		<columns names="username" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="auth_user_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="auth_user_groups" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="2326.33" y="655"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="group_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="auth_user_groups_pkey" type="pk-constr" table="public.auth_user_groups">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="auth_user_groups_user_id_group_id_94350c0c_uniq" type="uq-constr" table="public.auth_user_groups">
+		<columns names="user_id,group_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="auth_user_groups_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="auth_user_user_permissions" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="420.333" y="1317"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1">
+		<type name="bigint" length="0"/>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="permission_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="auth_user_user_permissions_pkey" type="pk-constr" table="public.auth_user_user_permissions">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="auth_user_user_permissions_user_id_permission_id_14a6b632_uniq" type="uq-constr" table="public.auth_user_user_permissions">
+		<columns names="user_id,permission_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="auth_user_user_permissions_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="9223372036854775807" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<index name="auth_permission_content_type_id_2f476e4b" table="public.auth_permission"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="content_type_id"/>
+		</idxelement>
+</index>
+
+<index name="auth_group_permissions_group_id_b120cbf9" table="public.auth_group_permissions"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="group_id"/>
+		</idxelement>
+</index>
+
+<index name="auth_group_permissions_permission_id_84c5c92e" table="public.auth_group_permissions"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="permission_id"/>
+		</idxelement>
+</index>
+
+<index name="auth_user_groups_user_id_6a12ed8b" table="public.auth_user_groups"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="user_id"/>
+		</idxelement>
+</index>
+
+<index name="auth_user_groups_group_id_97559544" table="public.auth_user_groups"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="group_id"/>
+		</idxelement>
+</index>
+
+<index name="auth_user_user_permissions_user_id_a95ead1b" table="public.auth_user_user_permissions"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="user_id"/>
+		</idxelement>
+</index>
+
+<index name="auth_user_user_permissions_permission_id_1fbb5f2c" table="public.auth_user_user_permissions"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="permission_id"/>
+		</idxelement>
+</index>
+
+<table name="django_admin_log" layers="0" collapse-mode="1" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="743.333" y="1660"/>
+	<column name="id" not-null="true"
+	 identity-type="BY DEFAULT" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="action_time" not-null="true">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<column name="object_id">
+		<type name="text" length="0"/>
+	</column>
+	<column name="object_repr" not-null="true">
+		<type name="character varying" length="200"/>
+	</column>
+	<column name="action_flag" not-null="true">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="change_message" not-null="true">
+		<type name="text" length="0"/>
+	</column>
+	<column name="content_type_id">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="user_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="django_admin_log_action_flag_check" type="ck-constr" table="public.django_admin_log">
+			<expression> <![CDATA[(action_flag >= 0)]]> </expression>
+	</constraint>
+	<constraint name="django_admin_log_pkey" type="pk-constr" table="public.django_admin_log">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="django_admin_log_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1" sql-disabled="true">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<index name="django_admin_log_content_type_id_c4bce8eb" table="public.django_admin_log"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="content_type_id"/>
+		</idxelement>
+</index>
+
+<index name="django_admin_log_user_id_c564eba6" table="public.django_admin_log"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="user_id"/>
+		</idxelement>
+</index>
+
+<index name="auth_user_username_6821ab7c_like" table="public.auth_user"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="username"/>
+		</idxelement>
+</index>
+
+<index name="auth_group_name_a6ea08ec_like" table="public.auth_group"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="name"/>
+		</idxelement>
+</index>
+
+<table name="django_session" layers="0" collapse-mode="1" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1913.33" y="1116"/>
+	<column name="session_key" not-null="true">
+		<type name="character varying" length="40"/>
+	</column>
+	<column name="session_data" not-null="true">
+		<type name="text" length="0"/>
+	</column>
+	<column name="expire_date" not-null="true">
+		<type name="timestamp with time zone" length="0" with-timezone="true"/>
+	</column>
+	<constraint name="django_session_pkey" type="pk-constr" table="public.django_session">
+		<columns names="session_key" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<index name="django_session_session_key_c0390e0f_like" table="public.django_session"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="session_key"/>
+		</idxelement>
+</index>
+
+<index name="django_session_expire_date_a5c62663" table="public.django_session"
+	 concurrent="false" unique="false" fast-update="false" buffering="false" nulls-not-distinct="false"
+	 index-type="btree" factor="90">
+		<idxelement use-sorting="false">
+			<column name="expire_date"/>
+		</idxelement>
+</index>
+
+<extension name="pgrouting" cur-version="4.0.0">
+	<schema name="public"/>
+	<comment> <![CDATA[pgRouting Extension]]> </comment>
+</extension>
+
+<sequence name="hospital_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="hospital" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="2318.33" y="917"/>
+	<column name="id" not-null="true" sequence="public.hospital_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="name" not-null="true">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="address">
+		<type name="text" length="0"/>
+	</column>
+	<column name="boundary">
+		<type name="geometry" length="0" spatial-type="POLYGON" variation="0" srid="4326"/>
+	</column>
+	<constraint name="hospital_pkey" type="pk-constr" table="public.hospital">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="building_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="building" layers="0" collapse-mode="1" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1328.33" y="1386"/>
+	<column name="id" not-null="true" sequence="public.building_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="code">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="default_name">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="footprint">
+		<type name="geometry" length="0" spatial-type="POLYGON" variation="0" srid="4326"/>
+	</column>
+	<column name="hospital_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="building_pkey" type="pk-constr" table="public.building">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="building_code_key" type="uq-constr" table="public.building">
+		<columns names="code" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="floor_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="floor" layers="0" collapse-mode="1" max-obj-count="9" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="455.333" y="1019"/>
+	<column name="id" not-null="true" sequence="public.floor_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="level_index" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="name">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="height_m">
+		<type name="numeric" length="5" precision="2"/>
+	</column>
+	<column name="plan_geom">
+		<type name="geometry" length="0" spatial-type="MULTIPOLYGON" variation="0" srid="4326"/>
+	</column>
+	<column name="z_min_m">
+		<type name="numeric" length="6" precision="2"/>
+	</column>
+	<column name="z_max_m">
+		<type name="numeric" length="6" precision="2"/>
+	</column>
+	<column name="building_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="floor_pkey" type="pk-constr" table="public.floor">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="poi_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="poi" layers="0" collapse-mode="1" max-obj-count="8" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1494.33" y="500"/>
+	<column name="id" not-null="true" sequence="public.poi_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="type">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="is_entry_point" default-value="false">
+		<type name="boolean" length="0"/>
+	</column>
+	<column name="geom" not-null="true">
+		<type name="geometry" length="0" spatial-type="POINT" variation="1" srid="4326"/>
+	</column>
+	<column name="z_m">
+		<type name="numeric" length="6" precision="2"/>
+	</column>
+	<column name="floor_id">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="service_id">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="poi_pkey" type="pk-constr" table="public.poi">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<sequence name="navnode_id_seq" cycle="false" start="1" increment="1" min-value="1" max-value="2147483647" cache="1">
+	<schema name="public"/>
+	<role name="mg4"/>
+</sequence>
+
+<table name="navnode" layers="0" collapse-mode="1" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="827.333" y="1126"/>
+	<column name="id" not-null="true" sequence="public.navnode_id_seq">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="kind">
+		<type name="character varying" length="0"/>
+	</column>
+	<column name="geom" not-null="true">
+		<type name="geometry" length="0" spatial-type="POINT" variation="1" srid="4326"/>
+	</column>
+	<column name="floor_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="navnode_pkey" type="pk-constr" table="public.navnode">
+		<columns names="id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="poitranslation" layers="0" collapse-mode="1" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<position x="1198.33" y="782"/>
+	<column name="poi_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="lang_code" not-null="true">
+		<type name="character varying" length="5"/>
+	</column>
+	<column name="label" not-null="true">
+		<type name="character varying" length="0"/>
+	</column>
+	<constraint name="poitranslation_pkey" type="pk-constr" table="public.poitranslation">
+		<columns names="poi_id,lang_code" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<function name="calculate_path"
+		window-func="false"
+		returns-setof="false"
+		behavior-type="CALLED ON NULL INPUT"
+		function-type="VOLATILE"
+		security-type="SECURITY INVOKER"
+		parallel-type="PARALLEL UNSAFE"
+		execution-cost="100"
+		row-amount="1000">
+	<schema name="public"/>
+	<role name="mg4"/>
+	<language name="plpgsql"/>
+	<return-type>
+	<parameter name="seq">
+		<type name="integer" length="0"/>
+	</parameter>
+	<parameter name="path_seq">
+		<type name="integer" length="0"/>
+	</parameter>
+	<parameter name="node">
+		<type name="bigint" length="0"/>
+	</parameter>
+	<parameter name="edge">
+		<type name="bigint" length="0"/>
+	</parameter>
+	<parameter name="cost">
+		<type name="double precision" length="0"/>
+	</parameter>
+	<parameter name="agg_cost">
+		<type name="double precision" length="0"/>
+	</parameter>
+	<parameter name="geom">
+		<type name="public.geometry" length="0"/>
+	</parameter>
+	</return-type>
+	<parameter name="start_node_id" in="true">
+		<type name="integer" length="0"/>
+	</parameter>
+	<parameter name="end_node_id" in="true">
+		<type name="integer" length="0"/>
+	</parameter>
+	<definition> <![CDATA[        BEGIN
+            RETURN QUERY
+            SELECT
+                pgr.seq,
+                pgr.path_seq,
+                pgr.node,
+                pgr.edge,
+                pgr.cost,
+                pgr.agg_cost,
+                e.geom
+            FROM pgr_dijkstra(
+                'SELECT id, node_from_id AS source, node_to_id AS target, length_m AS cost FROM navedge WHERE is_accessible = true',
+                start_node_id,
+                end_node_id,
+                directed := false
+            ) AS pgr
+            LEFT JOIN navedge e ON pgr.edge = e.id
+            ORDER BY pgr.seq;
+        END;
+        ]]> </definition>
+</function>
+
+<constraint name="fk_servicetranslation_service" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.service" table="public.servicetranslation">
+	<columns names="service_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_servicetranslation_language" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.language" table="public.servicetranslation">
+	<columns names="lang_code" ref-type="src-columns"/>
+	<columns names="code" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_navigationsession_language" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="RESTRICT" ref-table="public.language" table="public.navigationsession">
+	<columns names="language_code" ref-type="src-columns"/>
+	<columns names="code" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="auth_permission_content_type_id_2f476e4b_fk_django_co" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.django_content_type"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.auth_permission">
+	<columns names="content_type_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="auth_group_permissions_group_id_b120cbf9_fk_auth_group_id" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.auth_group"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.auth_group_permissions">
+	<columns names="group_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="auth_group_permissio_permission_id_84c5c92e_fk_auth_perm" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.auth_permission"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.auth_group_permissions">
+	<columns names="permission_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="auth_user_groups_user_id_6a12ed8b_fk_auth_user_id" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.auth_user"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.auth_user_groups">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="auth_user_groups_group_id_97559544_fk_auth_group_id" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.auth_group"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.auth_user_groups">
+	<columns names="group_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="auth_user_user_permissions_user_id_a95ead1b_fk_auth_user_id" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.auth_user"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.auth_user_user_permissions">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="auth_user_user_permi_permission_id_1fbb5f2c_fk_auth_perm" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.auth_permission"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.auth_user_user_permissions">
+	<columns names="permission_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="django_admin_log_content_type_id_c4bce8eb_fk_django_co" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.django_content_type"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.django_admin_log">
+	<columns names="content_type_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="django_admin_log_user_id_c564eba6_fk_auth_user_id" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.auth_user"
+	deferrable="true" defer-type="INITIALLY DEFERRED"
+ table="public.django_admin_log">
+	<columns names="user_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_building_hospital" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.hospital" table="public.building">
+	<columns names="hospital_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_floor_building" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.building" table="public.floor">
+	<columns names="building_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_poi_floor" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.floor" table="public.poi">
+	<columns names="floor_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_poi_service" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="SET NULL" ref-table="public.service" table="public.poi">
+	<columns names="service_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_navnode_floor" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.floor" table="public.navnode">
+	<columns names="floor_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_poitranslation_poi" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.poi" table="public.poitranslation">
+	<columns names="poi_id" ref-type="src-columns"/>
+	<columns names="id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="fk_poitranslation_language" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="CASCADE" ref-table="public.language" table="public.poitranslation">
+	<columns names="lang_code" ref-type="src-columns"/>
+	<columns names="code" ref-type="dst-columns"/>
+</constraint>
+
+<relationship name="rel_servicetranslation_service" type="relfk" layers="0"
+	 custom-color="#9e3e1f"
+	 src-table="public.servicetranslation"
+	 dst-table="public.service" reference-fk="fk_servicetranslation_service"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_servicetranslation_language" type="relfk" layers="0"
+	 custom-color="#c9bcac"
+	 src-table="public.servicetranslation"
+	 dst-table="public.language" reference-fk="fk_servicetranslation_language"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_navigationsession_language" type="relfk" layers="0"
+	 custom-color="#4637cf"
+	 src-table="public.navigationsession"
+	 dst-table="public.language" reference-fk="fk_navigationsession_language"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_auth_permission_django_content_type" type="relfk" layers="0"
+	 custom-color="#23994d"
+	 src-table="public.auth_permission"
+	 dst-table="public.django_content_type" reference-fk="auth_permission_content_type_id_2f476e4b_fk_django_co"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_auth_group_permissions_auth_group" type="relfk" layers="0"
+	 custom-color="#96a2e2"
+	 src-table="public.auth_group_permissions"
+	 dst-table="public.auth_group" reference-fk="auth_group_permissions_group_id_b120cbf9_fk_auth_group_id"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_auth_group_permissions_auth_permission" type="relfk" layers="0"
+	 custom-color="#bcd28d"
+	 src-table="public.auth_group_permissions"
+	 dst-table="public.auth_permission" reference-fk="auth_group_permissio_permission_id_84c5c92e_fk_auth_perm"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_auth_user_groups_auth_user" type="relfk" layers="0"
+	 custom-color="#c980dc"
+	 src-table="public.auth_user_groups"
+	 dst-table="public.auth_user" reference-fk="auth_user_groups_user_id_6a12ed8b_fk_auth_user_id"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_auth_user_groups_auth_group" type="relfk" layers="0"
+	 custom-color="#1e4186"
+	 src-table="public.auth_user_groups"
+	 dst-table="public.auth_group" reference-fk="auth_user_groups_group_id_97559544_fk_auth_group_id"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_auth_user_user_permissions_auth_user" type="relfk" layers="0"
+	 custom-color="#e255eb"
+	 src-table="public.auth_user_user_permissions"
+	 dst-table="public.auth_user" reference-fk="auth_user_user_permissions_user_id_a95ead1b_fk_auth_user_id"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_auth_user_user_permissions_auth_permission" type="relfk" layers="0"
+	 custom-color="#77e40c"
+	 src-table="public.auth_user_user_permissions"
+	 dst-table="public.auth_permission" reference-fk="auth_user_user_permi_permission_id_1fbb5f2c_fk_auth_perm"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_django_admin_log_django_content_type" type="relfk" layers="0"
+	 custom-color="#72a299"
+	 src-table="public.django_admin_log"
+	 dst-table="public.django_content_type" reference-fk="django_admin_log_content_type_id_c4bce8eb_fk_django_co"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_django_admin_log_auth_user" type="relfk" layers="0"
+	 custom-color="#cd50d8"
+	 src-table="public.django_admin_log"
+	 dst-table="public.auth_user" reference-fk="django_admin_log_user_id_c564eba6_fk_auth_user_id"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_building_hospital" type="relfk" layers="0"
+	 custom-color="#337270"
+	 src-table="public.building"
+	 dst-table="public.hospital" reference-fk="fk_building_hospital"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_floor_building" type="relfk" layers="0"
+	 custom-color="#95e7de"
+	 src-table="public.floor"
+	 dst-table="public.building" reference-fk="fk_floor_building"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_poi_floor" type="relfk" layers="0"
+	 custom-color="#4f6126"
+	 src-table="public.poi"
+	 dst-table="public.floor" reference-fk="fk_poi_floor"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_poi_service" type="relfk" layers="0"
+	 custom-color="#312a68"
+	 src-table="public.poi"
+	 dst-table="public.service" reference-fk="fk_poi_service"
+	 src-required="false" dst-required="false"/>
+
+<relationship name="rel_navnode_floor" type="relfk" layers="0"
+	 custom-color="#4e0d9c"
+	 src-table="public.navnode"
+	 dst-table="public.floor" reference-fk="fk_navnode_floor"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_poitranslation_poi" type="relfk" layers="0"
+	 custom-color="#9a6622"
+	 src-table="public.poitranslation"
+	 dst-table="public.poi" reference-fk="fk_poitranslation_poi"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_poitranslation_language" type="relfk" layers="0"
+	 custom-color="#4c94bd"
+	 src-table="public.poitranslation"
+	 dst-table="public.language" reference-fk="fk_poitranslation_language"
+	 src-required="false" dst-required="true"/>
+
+</dbmodel>

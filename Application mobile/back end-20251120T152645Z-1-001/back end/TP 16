@@ -1,0 +1,326 @@
+// ============================================================================
+// FICHIER : lib/screens/report_screen.dart
+// ============================================================================
+//
+// ÉCRAN DE SIGNALEMENT (ReportScreen) — Flutter + Riverpod + MySQL + ImagePicker
+// ----------------------------------------------------------------------------
+// Rôle de cet écran :
+//   • Permettre à l’utilisateur de déclarer un nouvel incident
+//   • Saisie de : Titre, Description, Lieu
+//   • Ajout facultatif d’une photo (via la galerie)
+//   • Envoi des données vers un backend PHP/MySQL via IncidentRepositoryMySql
+//
+// Points pédagogiques clés :
+//   ✓ ConsumerStatefulWidget (état local + accès aux providers Riverpod)
+//   ✓ TextEditingController + Form + validation
+//   ✓ ImagePicker (sélection d’image depuis la galerie)
+//   ✓ Gestion d’un loader (_isLoading) pendant l’appel API
+//   ✓ Gestion des erreurs réseau + feedback utilisateur (SnackBar)
+//   ✓ Nettoyage des ressources (dispose)
+//
+// ============================================================================
+
+import 'dart:io'; // Pour manipuler les fichiers (images)
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';    // Permet de sélectionner des images (galerie/caméra)
+import '../services/incident_repository_mysql.dart';
+
+/// ----------------------------------------------------------------------
+/// ÉCRAN DE SIGNALISATION (ReportScreen)
+///
+/// Cet écran permet :
+/// — de remplir un formulaire (titre + description + lieu)
+/// — d’ajouter une photo (facultative)
+/// — d’envoyer les données vers votre API PHP/MySQL.
+///
+/// Il utilise ConsumerStatefulWidget pour :
+///   ✔ gérer un état local (_isLoading, _imageFile, formulaires)
+///   ✔ lire des providers Riverpod (repository MySQL)
+/// ----------------------------------------------------------------------
+class ReportScreen extends ConsumerStatefulWidget {
+  const ReportScreen({super.key});
+
+  @override
+  ConsumerState<ReportScreen> createState() => _ReportScreenState();
+}
+
+class _ReportScreenState extends ConsumerState<ReportScreen> {
+  /// ------------------------------------------------------------------
+  /// FORMULAIRE & CONTRÔLEURS
+  ///
+  /// _formKey :
+  ///   - permet de valider TOUT le formulaire d’un coup
+  ///   - via _formKey.currentState!.validate()
+  ///
+  /// TextEditingController :
+  ///   - récupère les valeurs des champs (titre, description, lieu)
+  ///
+  /// File? _imageFile :
+  ///   - stocke l’image choisie (ou null si aucune image sélectionnée)
+  ///
+  /// bool _isLoading :
+  ///   - indique si l’appel API est en cours
+  ///   - permet d’afficher un loader à la place du bouton
+  /// ------------------------------------------------------------------
+  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _titleCtrl = TextEditingController();
+  final TextEditingController _descCtrl = TextEditingController();
+  final TextEditingController _locCtrl = TextEditingController();
+
+  File? _imageFile;
+  bool _isLoading = false;
+
+  /// ------------------------------------------------------------------
+  /// Sélection d'une image depuis la galerie
+  ///
+  /// ImagePicker() ouvre la galerie du téléphone :
+  ///   - source: ImageSource.gallery → galerie (et non caméra)
+  ///   - imageQuality: 70 → compression pour limiter la taille du fichier
+  ///
+  /// picked est un XFile? :
+  ///   - si null → l’utilisateur a annulé
+  ///   - sinon → on convertit en File pour l’envoyer à l’API
+  /// ------------------------------------------------------------------
+  Future<void> _pickImage() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+    );
+
+    if (picked != null) {
+      // Conversion XFile → File, puis mise à jour de l’état
+      setState(() => _imageFile = File(picked.path));
+    }
+  }
+
+  /// ------------------------------------------------------------------
+  /// MÉTHODE _submit()
+  ///
+  /// Pipeline complet :
+  ///   1. Vérifie la validité du formulaire
+  ///   2. Active le loader (_isLoading = true)
+  ///   3. Récupère le repository MySQL via Riverpod
+  ///   4. Appelle repo.addIncident(...) avec :
+  ///         - titre, description, lieu
+  ///         - imageFile (nullable)
+  ///         - userId (ici fictif)
+  ///   5. Affiche un message de succès ou d’erreur
+  ///   6. Réinitialise le formulaire après succès
+  ///   7. Désactive le loader (finally)
+  /// ------------------------------------------------------------------
+  Future<void> _submit() async {
+    // 1) Validation du formulaire (champs requis)
+    if (!_formKey.currentState!.validate()) return;
+
+    // 2) Activation du loader
+    setState(() => _isLoading = true);
+
+    try {
+      // 3) Récupération du repository MySQL depuis Riverpod
+      final repo = ref.read(incidentRepositoryMySqlProvider);
+
+      /// 4) Envoi vers votre backend :
+      ///    - imageFile est nullable → à gérer côté PHP
+      ///    - userId ici est un placeholder (à remplacer par un vrai ID, ex. FirebaseAuth)
+      await repo.addIncident(
+        title: _titleCtrl.text,
+        description: _descCtrl.text,
+        location: _locCtrl.text,
+        imageFile: _imageFile,
+        userId: 'mobile-user',   // ID fictif (peut être remplacé par FirebaseAuth)
+      );
+
+      // 5) Vérifier que l'écran est toujours monté avant d'afficher un UI
+      if (!mounted) return;
+
+      // 6) Message de succès → feedback à l’utilisateur
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Incident enregistré'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // 7) Nettoyage des champs du formulaire
+      _titleCtrl.clear();
+      _descCtrl.clear();
+      _locCtrl.clear();
+
+      // 8) Réinitialiser la photo
+      setState(() => _imageFile = null);
+
+    } catch (e) {
+      // En cas d’exception (réseau, parsing, backend…) :
+
+      // Vérifie que l'écran existe encore avant d'afficher une erreur
+      if (!mounted) return;
+
+      // Message d’erreur à l’utilisateur
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('$e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+    } finally {
+      // 9) Arrêt du loader dans tous les cas (succès ou erreur)
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
+  }
+
+  /// ------------------------------------------------------------------
+  /// Libération des ressources mémoire
+  ///
+  /// Très important avec des TextEditingController :
+  ///   - évite les fuites mémoire,
+  ///   - fait partie des bonnes pratiques Flutter.
+  /// ------------------------------------------------------------------
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    _descCtrl.dispose();
+    _locCtrl.dispose();
+    super.dispose();
+  }
+
+  /// ------------------------------------------------------------------
+  /// BUILD()
+  ///
+  /// Construit toute l’interface utilisateur :
+  ///   - AppBar
+  ///   - Sélecteur d’image (zone cliquable)
+  ///   - Formulaire (titre, description, lieu)
+  ///   - Bouton d’envoi ou loader
+  /// ------------------------------------------------------------------
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nouveau signalement')),
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+
+        child: Form(
+          key: _formKey,
+
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              /// ----------------------------------------------------------
+              /// BLOC IMAGE (GestureDetector)
+              ///
+              /// - Au clic → ouvre la galerie (_pickImage)
+              /// - Si une image est choisie → pré-visualisation (Image.file)
+              /// - Sinon → icône + texte "Ajouter une photo"
+              ///
+              /// Pédagogiquement :
+              ///   - illustre comment rendre un conteneur "cliquable",
+              ///   - montre comment afficher un placeholder vs une vraie image.
+              /// ----------------------------------------------------------
+              GestureDetector(
+                onTap: _pickImage,
+
+                child: Container(
+                  height: 200,
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+
+                  child: _imageFile != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.file(
+                            _imageFile!,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : const Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.camera_alt, size: 50),
+                              Text('Ajouter une photo'),
+                            ],
+                          ),
+                        ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              /// ----------------------------------------------------------
+              /// CHAMP : Titre
+              ///
+              /// Règles :
+              ///   - champ requis
+              ///   - validation simple : non vide
+              /// ----------------------------------------------------------
+              TextFormField(
+                controller: _titleCtrl,
+                decoration: const InputDecoration(labelText: 'Titre'),
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Champ requis' : null,
+              ),
+
+              const SizedBox(height: 16),
+
+              /// ----------------------------------------------------------
+              /// CHAMP : Description
+              ///
+              /// - maxLines: 3 → zone de texte plus grande, adaptée à un texte
+              ///   descriptif.
+              /// - validation : champ requis.
+              /// ----------------------------------------------------------
+              TextFormField(
+                controller: _descCtrl,
+                decoration: const InputDecoration(labelText: 'Description'),
+                maxLines: 3,
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Champ requis' : null,
+              ),
+
+              const SizedBox(height: 16),
+
+              /// ----------------------------------------------------------
+              /// CHAMP : Lieu
+              ///
+              /// Exemple d’aide : "Yoff, BCEAO"
+              /// Permet de contextualiser la géolocalisation de l’incident.
+              /// ----------------------------------------------------------
+              TextFormField(
+                controller: _locCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Lieu (ex: Yoff, BCEAO)',
+                ),
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Champ requis' : null,
+              ),
+
+              const SizedBox(height: 24),
+
+              /// ----------------------------------------------------------
+              /// BOUTON D’ENVOI OU LOADER
+              ///
+              /// - Si _isLoading == true → affichage d’un CircularProgressIndicator
+              /// - Sinon → bouton "Envoyer" qui déclenche _submit()
+              ///
+              /// Cette alternance est typique dans les formulaires réseau.
+              /// ----------------------------------------------------------
+              _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : ElevatedButton(
+                      onPressed: _submit,
+                      child: const Text('Envoyer'),
+                    ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

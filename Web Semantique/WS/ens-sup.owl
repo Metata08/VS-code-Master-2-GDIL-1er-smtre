@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF 
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:owl="http://www.w3.org/2002/07/owl#"
+    xmlns:ens="http://www.ugb.sn/ressources/ens-sup.rdfs#"
+    xml:base="http://www.ugb.sn/ressources/ens-sup.owl#">
+
+    <owl:Ontology rdf:about="">
+        <owl:imports rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs"/>
+        <rdfs:comment>Ontologie OWL enrichissant le vocabulaire RDFS de l'enseignement supérieur.</rdfs:comment>
+    </owl:Ontology>
+
+    <!-- ================================================================== -->
+    <!-- Classes et Restrictions -->
+    <!-- ================================================================== -->
+
+    <owl:Class rdf:about="http://www.ugb.sn/ressources/ens-sup.rdfs#Etudiant">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#inscritDans"/>
+                <owl:someValuesFrom rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#Formation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <!-- Cardinalité: Inscrit dans exactement une formation (simplification selon PDF) -->
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#inscritDans"/>
+                <owl:cardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:cardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.ugb.sn/ressources/ens-sup.rdfs#Enseignant">
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#enseigne"/>
+                <owl:minCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.ugb.sn/ressources/ens-sup.rdfs#EnseignantChercheur">
+        <owl:intersectionOf rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://www.ugb.sn/ressources/ens-sup.rdfs#Enseignant"/>
+            <rdf:Description rdf:about="http://www.ugb.sn/ressources/ens-sup.rdfs#Chercheur"/>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#membreDe"/>
+                <owl:someValuesFrom rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#Laboratoire"/>
+            </owl:Restriction>
+        </owl:intersectionOf>
+    </owl:Class>
+
+    <owl:Class rdf:about="http://www.ugb.sn/ressources/ens-sup.rdfs#Formation">
+        <!-- Une formation a au moins une UE (supposons une relation contientUE) -->
+         <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#contientUE"/>
+                <owl:minCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minCardinality>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+    </owl:Class>
+
+    <!-- Disjonction -->
+    <rdf:Description rdf:about="http://www.ugb.sn/ressources/ens-sup.rdfs#Etudiant">
+        <owl:disjointWith rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#Enseignant"/>
+    </rdf:Description>
+
+    <!-- ================================================================== -->
+    <!-- Propriétés Supplémentaires pour OWL -->
+    <!-- ================================================================== -->
+    
+    <owl:ObjectProperty rdf:ID="contientUE">
+        <rdfs:domain rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#Formation"/>
+        <rdfs:range rdf:resource="http://www.ugb.sn/ressources/ens-sup.rdfs#UniteEnseignement"/>
+    </owl:ObjectProperty>
+
+</rdf:RDF>

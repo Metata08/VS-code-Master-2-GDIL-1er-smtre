@@ -1,0 +1,197 @@
+// ============================================================================
+// FICHIER : lib/config/router.dart
+// ============================================================================
+//
+// Routeur central de l'application : GoRouter + Riverpod + Firebase Auth.
+//
+// Ce fichier est un élément STRATÉGIQUE de l’architecture :
+//   - Il définit toutes les routes (/home, /login, /report).
+//   - Il applique une logique de redirection automatique basée sur l’état
+//     d’authentification Firebase (utilisateur connecté ou non).
+//   - Il se “rafraîchit” automatiquement dès que l’état d’auth change
+//     (login, logout, expiration de session, etc.).
+//
+// Ce fichier est un excellent support de cours pour expliquer :
+//   • la navigation déclarative avec GoRouter,
+//   • l’intégration avec Riverpod,
+//   • l’écoute des changements d’auth avec FirebaseAuth,
+//   • la notion de “refreshListenable” et de garde de routes (route guarding).
+//
+// ============================================================================
+
+// lib/config/router.dart
+// Routeur central de l'application : GoRouter + Riverpod + Firebase Auth.
+// Gère :
+//  - La navigation (routes /home, /login, /report)
+//  - La redirection automatique selon l'état d'authentification Firebase
+//  - Le rafraîchissement du routeur à chaque changement d'état d'auth
+
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+// Provider d’auth (repository + stream d’auth)
+import '../repositories/auth_repository.dart';
+
+// Écrans de l'application
+import '../screens/home_screen.dart';
+import '../screens/login_screen.dart';
+import '../screens/report_screen.dart';
+
+/// Classe utilitaire qui permet à GoRouter d'être notifié
+/// à chaque changement sur un Stream (ici : le Stream<User?> de Firebase).
+///
+/// Principe :
+///  - On écoute le stream (authStateChanges).
+///  - À chaque événement, on appelle notifyListeners().
+///  - GoRouter, via refreshListenable, relance la logique de redirect.
+///
+/// En d’autres termes, cette classe fait le lien entre :
+///   • un Stream (Firebase Auth) → monde asynchrone,
+///   • un ChangeNotifier (GoRouter) → monde des widgets.
+///
+/// Cela permet à GoRouter de re-évaluer la navigation dès que l’auth change.
+class GoRouterRefreshStream extends ChangeNotifier {
+  GoRouterRefreshStream(Stream<dynamic> stream) {
+    // On transforme en Broadcast pour permettre plusieurs écoutes si besoin
+    _sub = stream.asBroadcastStream().listen((_) {
+      // Dès que le stream émet (login, logout, etc.) → on notifie
+      notifyListeners();
+    });
+  }
+
+  // Subscription au stream, pour pouvoir la fermer au dispose
+  late final StreamSubscription<dynamic> _sub;
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
+  }
+}
+
+// Clé de navigation racine.
+// Utile si tu veux déclencher de la navigation globale
+// (dialogs, snackbars, etc.) sans contexte local.
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// Provider central du routeur GoRouter.
+/// On le lit dans main.dart avec :
+///   final router = ref.watch(routerProvider);
+///
+/// Ce provider est la “porte d’entrée” de toute la logique de navigation.
+/// Il combine :
+///   - l’état d’authentification (Stream Firebase),
+///   - Riverpod pour la réactivité,
+///   - GoRouter pour la définition des routes et des redirections.
+final routerProvider = Provider<GoRouter>((ref) {
+  // 1. Suivi de l’état d’auth via le StreamProvider<User?>
+  //    authStateChangesProvider est défini dans auth_repository.dart.
+  //    → renvoie un AsyncValue<User?> : loading / data / error.
+  //
+  // Cela permet de connaître le statut de l’utilisateur :
+  //   - null     → utilisateur non connecté
+  //   - User (...) → utilisateur connecté
+  final authAsync = ref.watch(authStateChangesProvider);
+
+  // 2. Récupération du Stream<User?> brut à partir du repository.
+  //    On l'utilise pour rafraîchir GoRouter via GoRouterRefreshStream.
+  //
+  // Ici, on ne s’intéresse pas à la valeur, mais aux ÉVÉNEMENTS
+  // (connexion, déconnexion, etc.).
+  final authStream = ref.read(authRepositoryProvider).authStateChanges;
+
+  // 3. Instanciation du "refreshListenable" qui notifie GoRouter
+  //    à chaque changement d’état d’auth (login / logout).
+  //
+  // GoRouter écoute cet objet : dès qu’il notifie, redirect() est réévalué.
+  final refreshListenable = GoRouterRefreshStream(authStream);
+
+  // 4. S’assurer que la subscription au stream est bien fermée
+  //    quand le provider est détruit (bonne hygiène mémoire).
+  ref.onDispose(refreshListenable.dispose);
+
+  // 5. Construction du routeur GoRouter
+  return GoRouter(
+    // Clé globale du Navigator
+    navigatorKey: _rootNavigatorKey,
+
+    // Route initiale (elle sera tout de suite surchargée par redirect
+    // si l'utilisateur n'est pas connecté).
+    initialLocation: '/home',
+
+    // Permet à GoRouter de re-évaluer redirect lorsque l’auth change.
+    //
+    // Sans ce paramètre, les changements d’auth n’auraient AUCUN impact
+    // automatique sur la navigation.
+    refreshListenable: refreshListenable,
+
+    // Logique de redirection centralisée :
+    //  - non connecté → /login
+    //  - connecté → empêche de rester sur /login
+    redirect: (context, state) {
+      // Tant que l’état d’auth est en cours de chargement,
+      // on ne déclenche pas de redirection (splash implicite).
+      //
+      // Cela évite des comportements visuels étranges
+      // pendant le démarrage de l’application.
+      if (authAsync.isLoading) return null;
+
+      // Si on a une erreur d’auth, on pourrait éventuellement
+      // renvoyer vers une page d’erreur dédiée.
+      // Ici, on ne fait rien de particulier.
+      if (authAsync.hasError) {
+        // Exemple : return '/login'; si tu veux forcer /login en cas d’erreur.
+        return null;
+      }
+
+      // Utilisateur Firebase connecté ?
+      final isLoggedIn = authAsync.value != null;
+
+      // Est-ce que la route courante est la page de login ?
+      final isAtLogin = state.matchedLocation == '/login';
+
+      // Cas 1 : utilisateur NON connecté → forcer /login
+      // sauf si on y est déjà pour éviter une boucle.
+      if (!isLoggedIn && !isAtLogin) {
+        return '/login';
+      }
+
+      // Cas 2 : utilisateur connecté → interdire la page /login
+      // (ex. il ne doit pas revenir sur l’écran de login une fois connecté).
+      if (isLoggedIn && isAtLogin) {
+        return '/home';
+      }
+
+      // Pas de redirection dans les autres cas.
+      // GoRouter laisse alors l’utilisateur accéder à la route demandée.
+      return null;
+    },
+
+    // Déclaration des routes de l'application
+    routes: [
+      // Route de connexion
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+
+      // Route principale (home) – accessible uniquement si connecté
+      // grâce à la logique de redirect ci-dessus.
+      GoRoute(
+        path: '/home',
+        name: 'home',
+        builder: (context, state) => const HomeScreen(),
+      ),
+
+      // Route du formulaire de signalement / rapport
+      GoRoute(
+        path: '/report',
+        name: 'report',
+        builder: (context, state) => const ReportScreen(),
+      ),
+    ],
+  );
+});

@@ -1,0 +1,132 @@
+// ============================================================================
+// FICHIER : lib/main.dart
+// ============================================================================
+//
+// Rôle de ce fichier : point d'entrée de l’application Flutter.
+//
+// Ici, on met en place :
+//   - L’initialisation de Flutter (bindings).
+//   - L’initialisation de Firebase (backend, authentification, base de données, etc.).
+//   - L’intégration de Riverpod pour la gestion d’état globale (ProviderScope).
+//   - L’intégration de GoRouter via routerProvider (navigation déclarative).
+//   - Le widget racine MyApp sous forme de ConsumerWidget.
+//
+// Ce fichier est le cœur technique de l’initialisation de DakarConnect.
+//
+// ============================================================================
+
+
+// Importation du package principal de Flutter pour les widgets Material
+// (AppBar, Scaffold, Text, etc.).
+import 'package:flutter/material.dart';
+
+// Importation de Riverpod pour gérer l’état global de l’application
+// via des providers (authentification, router, configuration, etc.).
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+// 1. Importez firebase_core et vos options générées.
+//
+// firebase_core : permet de connecter l’application Flutter au backend Firebase.
+// firebase_options.dart : fichier généré automatiquement par l’outil de config
+// (flutterfire configure) contenant les paramètres pour chaque plateforme
+// (Android, iOS, Web…).
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+// Importation de la configuration du router (GoRouter) qui gère
+// toutes les routes et la navigation dans l’application.
+import 'config/router.dart';
+
+
+// ============================================================================
+// 2. Rendez la fonction main asynchrone pour pouvoir attendre l'initialisation.
+// ============================================================================
+//
+// On déclare main() en async car nous devons exécuter du code asynchrone
+// AVANT de lancer runApp() (ici : Firebase.initializeApp).
+void main() async {
+  // 3. Assurez-vous que les bindings Flutter sont prêts avant d'exécuter du code natif.
+  //
+  // WidgetsFlutterBinding.ensureInitialized() garantit que le moteur Flutter
+  // est correctement initialisé avant d’appeler du code qui utilise
+  // des services natifs (comme Firebase).
+  //
+  // Sans cette ligne, un appel à Firebase.initializeApp() pourrait provoquer
+  // des erreurs car le moteur ne serait pas encore prêt.
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 4. Initialisez Firebase en utilisant le fichier d'options généré
+  //    pour la plateforme actuelle (Android, iOS, Web, etc.).
+  //
+  // DefaultFirebaseOptions.currentPlatform est fourni par firebase_options.dart
+  // et contient les clés et identifiants propres à chaque environnement.
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // Ensuite, on lance l’application Flutter en enveloppant MyApp dans ProviderScope.
+  //
+  // ProviderScope est la racine de Riverpod : tous les providers déclarés
+  // dans l’application seront accessibles à partir de cette racine.
+  runApp(
+    const ProviderScope(
+      child: MyApp(),
+    ),
+  );
+}
+
+
+// ============================================================================
+// 2. On transforme MyApp en ConsumerWidget pour qu'il puisse "lire" les providers.
+// ============================================================================
+//
+// MyApp n’est plus un simple StatelessWidget, mais un ConsumerWidget.
+//
+// Différence clé :
+//   - StatelessWidget → build(BuildContext context)
+//   - ConsumerWidget  → build(BuildContext context, WidgetRef ref)
+//
+// WidgetRef ref est l’interface fournie par Riverpod pour :
+//   - lire les providers (ref.watch, ref.read),
+//   - écouter les changements,
+//   - réagir à l’état global.
+//
+// MyApp devient ainsi capable de consommer le routerProvider.
+class MyApp extends ConsumerWidget {
+  const MyApp({super.key});
+
+  @override
+  // 'ref' est l'objet magique qui nous permet de communiquer avec nos providers.
+  //
+  // On l’utilise ici pour récupérer la configuration du router
+  // exposée par routerProvider (GoRouter).
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 3. On lit notre routerProvider pour obtenir l'instance de GoRouter.
+    //
+    // ref.watch(routerProvider) :
+    //   - lit la valeur actuelle du provider,
+    //   - rebuild MyApp automatiquement si le router change (ex : redirections
+    //     basées sur l’authentification).
+    final router = ref.watch(routerProvider);
+
+    // 4. On utilise MaterialApp.router au lieu de MaterialApp classique.
+    //
+    // MaterialApp.router est la version moderne et recommandée pour gérer
+    // la navigation avec des solutions comme GoRouter :
+    //   - support natif du deep linking,
+    //   - intégration propre avec la logique de routing déclaratif,
+    //   - séparation nette entre configuration des routes et UI.
+    return MaterialApp.router(
+      // On lui passe notre configuration de routes, fournie par GoRouter.
+      routerConfig: router,
+
+      // Masque le bandeau "DEBUG" en haut à droite pendant le développement.
+      debugShowCheckedModeBanner: false,
+
+      // Un petit thème sympa avec une couleur principale indigo.
+      // ThemeData permet de définir l’identité visuelle globale de l’application :
+      // couleurs, typographie, styles des widgets Material, etc.
+      theme: ThemeData(primarySwatch: Colors.indigo),
+    );
+  }
+}

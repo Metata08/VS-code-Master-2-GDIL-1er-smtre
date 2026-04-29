@@ -1,0 +1,67 @@
+\documentclass{beamer}
+
+\usetheme{default}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{tcolorbox}
+
+% Couleurs
+\definecolor{myorange}{RGB}{255,140,0}
+\definecolor{myblue}{RGB}{70,180,200}
+
+% Style des blocs
+\tcbset{
+  colframe=red,
+  colback=white,
+  arc=4mm,
+  boxrule=1pt,
+  left=6pt,
+  right=6pt,
+  top=6pt,
+  bottom=6pt
+}
+
+\title{Organisation d’un disque}
+\author{}
+\date{}
+
+\begin{document}
+
+%======================
+\begin{frame}{Organisation d’un disque}
+
+% ----- Bloc Disque -----
+\begin{tcolorbox}[title=\textcolor{white}{\textbf{Disque}},
+  coltitle=myblue]
+
+\begin{itemize}
+  \item surface magnétique, stockant des \textbf{bits} 0 ou des 1,
+        divisée en \textbf{secteurs}.
+  \item Les bits sont groupés par 8 pour former des \textbf{octets}.
+  \item Une suite d’octets forme un \textbf{cercle} ou une \textbf{piste}
+        sur la surface du disque.
+  \item Contrairement aux RAM, le temps d’accès aux données sur les disques
+        \textcolor{red}{dépend de l’emplacement}
+        $\Rightarrow$ bien placer les données pour optimiser les transferts.
+\end{itemize}
+
+\end{tcolorbox}
+
+\vspace{0.3cm}
+
+% ----- Bloc Dispositif -----
+\begin{tcolorbox}[title=\textcolor{white}{\textbf{Dispositif}},
+  coltitle=myblue]
+
+\begin{itemize}
+  \item les surfaces sont entraînées dans un mouvement de rotation ;
+  \item les têtes de lecture se déplacent dans un plan fixe.
+\end{itemize}
+
+\end{tcolorbox}
+
+\end{frame}
+
+\end{document}

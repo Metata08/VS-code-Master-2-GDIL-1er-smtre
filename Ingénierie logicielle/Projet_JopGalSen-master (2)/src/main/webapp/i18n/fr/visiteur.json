@@ -1,0 +1,25 @@
+{
+  "jobCalsenApp": {
+    "Candidate": {
+      "home": {
+        "title": "Candidates",
+        "refreshListLabel": "Actualiser la liste",
+        "createLabel": "Créer un nouveau Candidatee",
+        "createOrEditLabel": "Créer ou éditer un Candidatee",
+        "notFound": "Aucun Candidatee trouvé"
+      },
+      "created": "Un nouveau Candidatee a été créé avec l'identifiant {{ param }}",
+      "updated": "Le Candidatee avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "Le Candidatee avec l'identifiant {{ param }} a été supprimé",
+      "delete": {
+        "question": "Êtes-vous certain de vouloir supprimer le Candidatee {{ id }} ?"
+      },
+      "detail": {
+        "title": "Candidatee"
+      },
+      "id": "ID",
+      "cv": "Cv",
+      "user": "User"
+    }
+  }
+}

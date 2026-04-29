@@ -1,0 +1,80 @@
+// ============================================================================
+// FICHIER : lib/models/incident_model.dart
+// ============================================================================
+//
+// Ce fichier définit la **structure de données** d’un signalement dans l’application
+// DakarConnect. On appelle cela un *modèle* (model).
+//
+// En programmation Flutter, un modèle sert à :
+//   - représenter des données de manière claire et typée,
+//   - transporter ces données entre les écrans,
+//   - éviter les erreurs causées par des Maps mal définies,
+//   - améliorer la lecture, la maintenance et l’évolution du code.
+//
+// Ce fichier est parfait pour introduire aux étudiants la notion de **POO (Programmation
+// Orientée Objet)**, et l’importance des **classes modèles** dans une architecture Flutter.
+//
+// ============================================================================
+
+/// Ceci est le "plan" ou le "modèle" pour chaque signalement dans notre application.
+/// Utiliser une classe nous permet de structurer nos données de manière propre,
+/// prévisible et sécurisée (typage strict).
+class Incident {
+
+  // --------------------------------------------------------------------------
+  // --- PROPRIÉTÉS -----------------------------------------------------------
+  // --------------------------------------------------------------------------
+  //
+  // Un Incident est défini par un ensemble d’informations obligatoires.
+  // Chaque propriété est marquée `final` car un signalement, une fois créé,
+  // ne change pas (concept d’objet immuable).
+  //
+
+  /// Le titre du signalement (ex: "Nid de poule dangereux").
+  /// Sert d’intitulé principal dans les listes et les cartes.
+  final String titre;
+
+  /// Une description plus détaillée du problème rencontré.
+  /// Permet d’apporter du contexte : taille du trou, impact, détails visuels, etc.
+  final String description;
+
+  /// L’URL d’une image illustrant le signalement.
+  /// Pour le moment, nous utilisons une URL de démonstration (picsum.photos).
+  /// Elle pourra ensuite provenir d’une galerie, d’une caméra ou de Firebase Storage.
+  final String imageUrl;
+
+  /// La date à laquelle le signalement a été créé.
+  /// Type DateTime → parfait pour formater l’affichage (ex: "il y a 2 jours").
+  final DateTime date;
+
+  /// Le lieu où le signalement a été rapporté.
+  /// Exemple : "Yoff, près de la boulangerie"
+  /// Utile pour afficher la localisation dans IncidentCard.
+  final String lieu;
+
+
+  // --------------------------------------------------------------------------
+  // --- CONSTRUCTEUR ---------------------------------------------------------
+  // --------------------------------------------------------------------------
+  //
+  // Le constructeur est la “porte d’entrée” de l’objet.
+  // Il impose que toutes les propriétés soient fournies lors de la création :
+  //
+  //    Incident(
+  //       titre: "...",
+  //       description: "...",
+  //       imageUrl: "...",
+  //       date: DateTime.now(),
+  //       lieu: "...",
+  //    );
+  //
+  // Cela garantit la cohérence de chaque instance.
+  //
+  Incident({
+    required this.titre,
+    required this.description,
+    required this.imageUrl,
+    required this.date,
+    required this.lieu,
+  });
+}

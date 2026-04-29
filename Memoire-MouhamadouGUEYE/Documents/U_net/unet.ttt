@@ -1,0 +1,66 @@
+\begin{table}[htbp]
+\begin{tabular}{lp{10cm}}
+\toprule
+\textbf{Jalons Historiques de U-Net} & \textbf{Description et Impact} \\
+\midrule
+Prédécesseurs (pre-2015) & Réseaux par fenêtre glissante (Ciresan et al.) ; limitations en vitesse et contexte. [9, 13] \\
+Concept FCN (2014-2015) & Introduction des réseaux entièrement convolutifs pour la segmentation sémantique. [8, 10] \\
+Publication U-Net (2015) & Article fondateur par Ronneberger et al. à MICCAI 2015. [1, 9] \\
+Compétitions ISBI (2015) & Victoire dans les catégories microscopique à contraste de phase et DIC. [9, 13] \\
+Consécration (2018-2021) & Évolution vers nnU-Net, 3D U-Net et intégration des Transformers. [14, 15] \\
+\bottomrule
+\end{tabular}
+\caption{Jalons historiques de U-Net.}
+\end{table}
+\efloatseparator
+ 
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Étage} & \textbf{Nombre de Filtres (Original)} & \textbf{Résolution (Exemple 572×572)} \\
+\midrule
+Entrée                 & 1 (Grayscale) / 3 (RGB) & 572$\times$572 \\
+Étage 1 (Encodeur)     & 64                       & 568$\times$568 (après convs) \\
+Étage 2 (Encodeur)     & 128                      & 280$\times$280 \\
+Étage 3 (Encodeur)     & 256                      & 136$\times$136 \\
+Étage 4 (Encodeur)     & 512                      & 64$\times$64 \\
+Bottleneck             & 1024                     & 28$\times$28 \\
+Sortie Finale          & N classes                & 388$\times$388 \\
+\bottomrule
+\end{tabular}
+\caption{Spécifications des filtres par étage.}
+\end{table}
+\efloatseparator
+ 
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lllc}
+\toprule
+\textbf{Jeu de Données} & \textbf{Méthode} & \textbf{Métrique} & \textbf{Score} \\
+\midrule
+ISBI 2012 (Neuronal)  & U-Net          & Warping Error & 0.00035 [2, 8] \\
+PhC-C2DH-U373          & U-Net          & mIOU          & 92.0\% [2, 24] \\
+DIC-Hela               & U-Net          & mIOU          & 77.5\% [2, 7] \\
+DIC-Hela               & Sliding Window & mIOU          & 46.0\% [2, 7] \\
+\bottomrule
+\end{tabular}
+\caption{Performances de U-Net sur différents jeux de données.}
+\end{table}
+\efloatseparator
+ 
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Fonction de Perte} & \textbf{Usage Idéal} & \textbf{Avantages / Inconvénients} \\
+\midrule
+Cross-Entropy (CE) & Données équilibrées & Stable, mais sensible aux classes majoritaires. [17, 44, 45] \\
+Dice Loss & Déséquilibre de classes & Maximise directement le chevauchement ; peut être instable. [43, 45, 46] \\
+Focal Loss & Exemples difficiles & Donne plus de poids aux pixels mal classés. [43, 44, 46] \\
+Tversky Loss & Contrôle des FP/FN & Permet de privilégier le rappel ou la précision. [44, 45] \\
+Combo (Dice + CE) & Standard moderne & Recommandé par nnU-Net pour la robustesse générale. [14, 44, 46] \\
+\bottomrule
+\end{tabular}
+\caption{Fonctions de perte couramment utilisées avec U-Net.}
+\end{table}

@@ -1,0 +1,116 @@
+[
+    {
+        "idClient": "P58 63",
+        "nom": "Diene",
+        "prenom": "Sokhna Binetou",
+        "adresse": "Sanar",
+        "telephone": "777777777",
+        "commandes": [
+            {
+                "idCom": "C01",
+                "dateCom": "01/11/25",
+                "articles": [
+                    {
+                        "idArticle": "Art01",
+                        "categorie": {
+                            "idCat": "Cat01",
+                            "libelleCat": "cosmetique"
+                        },
+                        "stock": 3,
+                        "quantite": 2
+                    },
+                    {
+                        "idArticle": "Art02",
+                        "categorie": {
+                            "idCat": "Cat01",
+                            "libelleCat": "cosmetique"
+                        },
+                        "stock": 9,
+                        "quantite": 7
+                    }
+                ]
+            },
+            {
+                "idCom": "C02",
+                "dateCom": "06/11/25",
+                "articles": [
+                    {
+                        "idArticle": "Art01",
+                        "categorie": {
+                            "idCat": "Cat01",
+                            "libelleCat": "cosmetique"
+                        },
+                        "stock": 3,
+                        "quantite": 2
+                    },
+                    {
+                        "idArticle": "Art02",
+                        "categorie": {
+                            "idCat": "Cat01",
+                            "libelleCat": "cosmetique"
+                        },
+                        "stock": 9,
+                        "quantite": 7
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "idClient": "P30 63",
+        "nom": "Kouna",
+        "prenom": "Serigne",
+        "adresse": "Sanar",
+        "telephone": "772548975",
+        "commandes": [
+            {
+                "idCom": "C01",
+                "dateCom": "01/11/25",
+                "articles": [
+                    {
+                        "idArticle": "Art01",
+                        "categorie": {
+                            "idCat": "Cat01",
+                            "libelleCat": "cosmetique"
+                        },
+                        "stock": 3,
+                        "quantite": 2
+                    },
+                    {
+                        "idArticle": "Art02",
+                        "categorie": {
+                            "idCat": "Cat01",
+                            "libelleCat": "cosmetique"
+                        },
+                        "stock": 9,
+                        "quantite": 7
+                    }
+                ]
+            },
+            {
+                "idCom": "C02",
+                "dateCom": "06/11/25",
+                "articles": [
+                    {
+                        "idArticle": "Art01",
+                        "categorie": {
+                            "idCat": "Cat01",
+                            "libelleCat": "cosmetique"
+                        },
+                        "stock": 3,
+                        "quantite": 2
+                    },
+                    {
+                        "idArticle": "Art02",
+                        "categorie": {
+                            "idCat": "Cat01",
+                            "libelleCat": "cosmetique"
+                        },
+                        "stock": 9,
+                        "quantite": 7
+                    }
+                ]
+            }
+        ]
+    }
+]

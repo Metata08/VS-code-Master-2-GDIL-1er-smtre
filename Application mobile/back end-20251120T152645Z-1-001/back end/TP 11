@@ -1,0 +1,234 @@
+// ============================================================================
+//  INCIDENT REPOSITORY (PHP/MySQL)
+//  Ce fichier contient toutes les fonctions permettant d’interagir avec l’API
+//  backend : ajout d’incident, récupération de la liste, suppression.
+//  Les appels HTTP sont réalisés avec 'http', et le résultat est converti
+//  en objets 'Incident'.
+// ============================================================================
+//
+// Rôle pédagogique de ce fichier :
+//  - Montrer comment structurer une couche "repository" côté Flutter
+//    pour un backend PHP/MySQL.
+//  - Illustrer les bonnes pratiques : séparation des responsabilités,
+//    gestion des erreurs, parsing JSON, appels HTTP robustes.
+//  - Servir de pont entre :
+//        FLUTTER (UI)  →  REPOSITORY  →  API PHP  →  MySQL.
+//
+// ============================================================================
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/incident_model.dart';
+import 'api_config.dart';
+
+// ============================================================================
+//  CLASSE PRINCIPALE DU REPOSITORY
+//  - addIncident()      → POST multipart vers PHP
+//  - fetchIncidents()   → GET liste
+//  - deleteIncident()   → POST suppression
+//
+// Cette classe encapsule TOUTES les interactions réseau liées aux incidents.
+// L’UI NE DOIT PAS appeler directement http.post / http.get :
+// elle passe toujours par ce repository.
+//
+// Avantages :
+//  - Code centralisé, testable, maintenable.
+//  - Changement d’API ou d’URL en un seul endroit.
+//  - Architecture professionnelle (pattern "Repository").
+// ============================================================================
+class IncidentRepositoryMySql {
+
+  // --------------------------------------------------------------------------
+  // 1) AJOUT D’UN INCIDENT (POST multipart)
+  // --------------------------------------------------------------------------
+  //
+  // Cette méthode envoie un incident au backend PHP.
+  // Particularité : elle supporte l’envoi d’un fichier image (multipart).
+  //
+  // Schéma :
+  //   - Flutter construit une requête multipart/form-data
+  //   - Envoie titre, description, lieu, user_id (optionnel), image (optionnelle)
+  //   - PHP reçoit les données, enregistre dans MySQL, sauvegarde éventuellement
+  //     l’image sur le serveur, puis renvoie une réponse JSON.
+  //
+  Future<void> addIncident({
+    required String title,
+    required String description,
+    required String location,
+    File? imageFile,    // facultatif (upload conditionnel)
+    String? userId,     // facultatif
+  }) async {
+
+    // URL générée depuis la classe ApiConfig
+    // → bonne pratique : aucune URL en dur dans le code métier.
+    final uri = Uri.parse(ApiConfig.createIncidentUrl());
+
+    // Requête multipart,
+    // utile pour envoyer à la fois du texte ET un fichier.
+    //
+    // http.MultipartRequest permet de construire une requête de type
+    // "multipart/form-data" (formulaire + fichier), exactement ce que
+    // php://input / $_FILES attend côté backend.
+    final req = http.MultipartRequest('POST', uri)
+      ..fields['titre']       = title.trim()
+      ..fields['description'] = description.trim()
+      ..fields['lieu']        = location.trim();
+
+    // Si l’utilisateur est identifié
+    // On peut lier l’incident à un user_id dans la base MySQL.
+    if (userId != null && userId.isNotEmpty) {
+      req.fields['user_id'] = userId;
+    }
+
+    // Si une image a été choisie → envoi dans la requête
+    //
+    // 'image' doit correspondre au nom du champ attendu par le script PHP :
+    //   ex : $_FILES['image']
+    if (imageFile != null) {
+      req.files.add(
+        await http.MultipartFile.fromPath('image', imageFile.path),
+      );
+    }
+
+    // Envoi de la requête HTTP vers le backend
+    final res = await req.send();
+
+    // Lecture du corps de la réponse (stream → String)
+    final body = await res.stream.bytesToString();
+
+    // Si l'API renvoie un code ≠ 200 → on considère que c’est une erreur.
+    // (on pourrait affiner selon les conventions du backend).
+    if (res.statusCode != 200) {
+      throw Exception('API error ${res.statusCode}: $body');
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  // 2) RÉCUPÉRATION DE LA LISTE DES INCIDENTS (GET)
+  //
+  // ❗ Correction importante :
+  //    Certains backends renvoient une liste d'objets qui ne sont pas
+  //    exactement de type Map<String, dynamic>.
+  //    Cela peut être :
+  //       - Map<dynamic, dynamic>
+  //       - Map<String, Object?>
+  //       - ou même une String JSON
+  //
+  //    Donc on convertit chaque élément en Map<String, dynamic> de manière
+  //    DEFENSIVE et ROBUSTE.
+  //
+  // Schéma global :
+  //   Flutter → GET /incident_list.php
+  //            ← { "ok": true, "data": [ {...}, {...} ] }
+  //
+  //   - On vérifie le format global (ok / data).
+  //   - Pour chaque élément, on normalise en Map<String, dynamic>.
+  //   - On appelle Incident.fromJson(...) pour créer des objets métier.
+  // --------------------------------------------------------------------------
+  Future<List<Incident>> fetchIncidents() async {
+
+    final uri = Uri.parse(ApiConfig.listIncidentsUrl());
+    final res = await http.get(uri);
+
+    if (res.statusCode != 200) {
+      throw Exception('API ${res.statusCode}: ${res.body}');
+    }
+
+    // Décodage JSON brut en dynamique (dynamic)
+    final json = jsonDecode(res.body);
+
+    // Vérification que la réponse est dans le bon format :
+    // {"ok": true, "data": [ ... ]}
+    if (json is Map && json['ok'] == true && json['data'] is List) {
+      final List data = json['data'];
+
+      // On crée une liste d’Incidents convertis proprement
+      return data.map<Incident>((e) {
+
+        // =============== CAS 1 : Déjà une Map ===============
+        //
+        // Cas classique : le backend renvoie directement
+        // un tableau de Maps JSON.
+        if (e is Map) {
+          // Conversion propre d'une Map<dynamic, dynamic> → Map<String, dynamic>
+          final normalizedMap = Map<String, dynamic>.from(e);
+          return Incident.fromJson(normalizedMap);
+        }
+
+        // =============== CAS 2 : une String JSON ===============
+        //
+        // Certains backends (ou anciens scripts PHP) renvoient chaque
+        // élément sous forme de String JSON à re-décoder.
+        if (e is String) {
+          final decoded = jsonDecode(e);
+          if (decoded is Map) {
+            final normalizedMap = Map<String, dynamic>.from(decoded);
+            return Incident.fromJson(normalizedMap);
+          } else {
+            throw Exception('Élément JSON décodé invalide (pas une Map) : $e');
+          }
+        }
+
+        // =============== CAS 3 : format anormal ===============
+        //
+        // Si ce n’est ni une Map, ni une String JSON, on considère
+        // que le format est incorrect → on remonte une erreur explicite.
+        throw Exception(
+          'Format inattendu dans data: ${e.runtimeType} → contenu: $e',
+        );
+      }).toList();
+    }
+
+    // Réponse brute invalide (pas de champ ok/data attendu)
+    throw Exception('Réponse invalide: ${res.body}');
+  }
+
+  // --------------------------------------------------------------------------
+  // 3) SUPPRESSION D’UN INCIDENT (POST)
+  // --------------------------------------------------------------------------
+  //
+  // Schéma :
+  //   Flutter → POST /incident_delete.php  (body: id=123)
+  //           ← { "ok": true, "message": "deleted" }
+  //
+  // En cas de "ok" != true, on lève une exception.
+  //
+  Future<void> deleteIncident(int id) async {
+    final uri = Uri.parse(ApiConfig.deleteIncidentUrl());
+
+    // ⚠️ L'API PHP reçoit ici un POST simple "id=123"
+    final res = await http.post(uri, body: {'id': '$id'});
+
+    if (res.statusCode != 200) {
+      throw Exception('API ${res.statusCode}: ${res.body}');
+    }
+
+    // On parse la réponse du backend
+    final Map<String, dynamic> j =
+        jsonDecode(res.body) as Map<String, dynamic>;
+
+    if (j['ok'] != true) {
+      throw Exception('Suppression échouée: ${res.body}');
+    }
+  }
+}
+
+// ============================================================================
+//  PROVIDER RIVERPOD
+//  Permet d'injecter ce repository n’importe où dans l’application.
+// ============================================================================
+//
+// Grâce à ce provider, on peut obtenir une instance de IncidentRepositoryMySql
+// dans n'importe quel ConsumerWidget / ConsumerStatefulWidget via :
+//
+//   final repo = ref.watch(incidentRepositoryMySqlProvider);
+//
+// Cela évite de créer l’instance à la main partout dans le code, et permet
+// de tester ou remplacer facilement le repository (ex: passer à Firebase).
+//
+final incidentRepositoryMySqlProvider =
+    Provider<IncidentRepositoryMySql>((ref) => IncidentRepositoryMySql());

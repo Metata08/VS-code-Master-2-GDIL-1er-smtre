@@ -1,0 +1,101 @@
+\documentclass[12pt,a4paper]{article}
+
+% -------------------- Packages --------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\renewcommand{\thesection}{\Roman{section}}
+
+\titleformat{\section}
+  {\centering\bfseries\large\MakeUppercase}
+  {\thesection.}
+  {1em}
+  {}
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+% -------------------- Title --------------------
+\title{\textbf{ Information Retrieval: An Overview \\ \large Résumé  de l’Article 8}}
+\author{Mouhamadou \textbf{GUEYE} \\ \& \\ Mame Anta \textbf{BATHILY}}
+\date{}
+
+% -------------------- Document --------------------
+\begin{document}
+
+\maketitle
+
+% -------------------- I. Résumé --------------------
+%centrer le texte de la section
+
+\section{Résumé}
+
+L’article \textbf{« Information Retrieval: An Overview »} (écrit par les auteurs nigériens Kuyoro Shade .O , Ibikunle Frank A. et Abel Samuel B.) présente une vue d’ensemble du domaine de la recherche d’information (\textit{Information Retrieval -- \textbf{IR}}). La recherche d’information est une branche de l’informatique qui s’intéresse à la représentation, au stockage, à l’organisation et à l’accès à de grandes collections de documents, principalement textuels, afin de retrouver rapidement les informations pertinentes à partir d’une requête utilisateur.
+
+Né dans les années 1950 pour répondre au besoin d’exploiter efficacement de vastes archives documentaires, le domaine a connu une évolution majeure avec l’apparition du Web au début des années 1990. Les moteurs de recherche sont devenus des outils essentiels pour accéder à l’information, tant pour le grand public que pour la recherche scientifique.
+
+L’article retrace l’historique de la recherche d’information, décrit les principaux modèles théoriques (booléen, vectoriel et probabiliste), analyse les spécificités de la recherche d’information sur le Web, compare la recherche classique et la recherche Web, puis aborde les méthodes d’évaluation des systèmes de recherche d’information, notamment à travers les notions de rappel et de précision.
+
+% -------------------- II. Problématiques --------------------
+\section{Problématiques}
+
+L’article met en évidence plusieurs problématiques majeures liées à la recherche d’information :
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Explosion du volume d’information} : La croissance exponentielle des documents disponibles, notamment sur le Web, rend la recherche d’information pertinente de plus en plus complexe.
+    \item \textbf{Accès difficile à l’information pertinente} : Les utilisateurs, en particulier les débutants, ont souvent du mal à formuler des requêtes efficaces et à naviguer dans un espace informationnel vaste et peu structuré.
+    \item \textbf{Absence de structuration du Web} : Le Web ne repose pas sur un modèle de données strict, ce qui entraîne une forte hétérogénéité et une qualité variable des documents.
+    \item \textbf{Limites des modèles classiques} : Les modèles traditionnels de recherche d’information ne sont pas toujours adaptés aux caractéristiques spécifiques du Web (documents dynamiques, hyperliens, duplication, requêtes courtes).
+    \item \textbf{Évaluation subjective de la pertinence} : La pertinence d’un document dépend fortement de l’utilisateur et du contexte, ce qui complique l’évaluation objective des systèmes de recherche.
+\end{itemize}
+
+% -------------------- III. Solutions --------------------
+\section{Solutions}
+
+Pour répondre à ces problématiques, l’article propose plusieurs solutions et approches :
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Développement de modèles de recherche d’information} :
+    \begin{itemize}
+        \item Le \textbf{modèle booléen}, basé sur la logique \textit{ET / OU / NON}.
+        \item Le \textbf{modèle vectoriel}, qui représente documents et requêtes sous forme de vecteurs et permet un classement par pertinence.
+        \item Le \textbf{modèle probabiliste}, qui estime la probabilité qu’un document soit pertinent pour une requête donnée.
+    \end{itemize}
+
+    \item \textbf{Utilisation de moteurs de recherche Web} : Les moteurs de recherche exploitent des algorithmes avancés pour indexer, classer et filtrer les pages Web.
+    \item \textbf{Exploitation des hyperliens et des statistiques d’usage} : Les liens entre pages et le comportement des utilisateurs sont utilisés pour améliorer la qualité des résultats.
+    \item \textbf{Évaluation basée sur le rappel et la précision} : Ces mesures permettent d’estimer l’efficacité d’un système de recherche, malgré certaines limites.
+\end{itemize}
+
+% -------------------- IV. Définitions clés --------------------
+\section{Définitions clés à relever}
+
+\begin{description}[leftmargin=1.8cm]
+    \item[Recherche d’information (Information Retrieval)] Domaine de l’informatique visant à retrouver des documents pertinents à partir d’une requête utilisateur.
+    \item[Requête] Expression du besoin d’information d’un utilisateur, généralement sous forme de mots-clés.
+    \item[Modèle booléen] Modèle de recherche utilisant la logique booléenne (\textit{AND, OR, NOT}).
+    \item[Modèle vectoriel] Modèle statistique représentant documents et requêtes comme des vecteurs dans un espace multidimensionnel.
+    \item[Modèle probabiliste] Modèle fondé sur la probabilité de pertinence d’un document.
+    \item[Rappel (Recall)] Proportion des documents pertinents retrouvés par le système.
+    \item[Précision (Precision)] Proportion des documents retrouvés qui sont pertinents.
+\end{description}
+
+% -------------------- V. Perspectives --------------------
+\section{Perspectives et valeur ajoutée}
+
+À partir de cet article, plusieurs perspectives peuvent être envisagées afin d’apporter une valeur ajoutée :
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item Adapter les modèles classiques aux contextes locaux, notamment à des corpus francophones ou africains.
+    \item Intégrer l'IA , en explorant l’apport du \textit{machine learning} et du \textit{deep learning} pour améliorer la pertinence des résultats.
+    \item Améliorer l’expérience utilisateur en proposant des interfaces plus intuitives pour aider les utilisateurs débutants à formuler leurs requêtes.
+    \item Réaliser une étude comparative d’outils de recherche d’information tels que \textit{Lucene} ou \textit{Xapian} afin de concevoir un prototype de système de recherche.
+\end{itemize}
+
+\textit{Ces perspectives permettent de relier les concepts théoriques présentés dans l’article à des applications concrètes et actuelles.}   
+
+\end{document}

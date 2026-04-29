@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<livre>
+
+    <titre>Titre du livre</titre>
+
+    <auteur nom="" prenom="">
+        <nom>Diop</nom>
+        <prenom>Cheikh Anta</prenom>
+    </auteur>
+    <auteur>
+        <nom>Diome</nom>
+        <prenom>Fatou</prenom>
+    </auteur>
+    <section>
+
+        <titre>Titre de la Section1 </titre>
+        <chapitre>
+            <titre>Chap1</titre>
+            <paragraphe>Para 1</paragraphe>
+            <paragraphe>Para 2</paragraphe>
+        </chapitre>
+        
+        <chapitre>
+            <titre>Chap2</titre>
+            <paragraphe>Para 1</paragraphe>
+            <paragraphe>Para 2</paragraphe>
+        </chapitre>
+    </section>
+
+    <section>
+        <titre>Titre de la Section2</titre>
+        <chapitre>
+            <titre>Chap 1</titre>
+            <paragraphe>Para 1</paragraphe>
+            <paragraphe>Para 2</paragraphe>
+        </chapitre>
+
+        <chapitre>
+            <titre>Chap2</titre>
+            <paragraphe>Para 1</paragraphe>
+            <paragraphe>Para 2</paragraphe>
+        </chapitre>
+    </section>
+
+</livre>

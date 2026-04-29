@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF 
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xml:base="http://www.ugb.sn/ressources/ens-sup.rdfs#">
+
+    <!-- ================================================================== -->
+    <!-- Classes Principales -->
+    <!-- ================================================================== -->
+
+    <rdfs:Class rdf:ID="Universite">
+        <rdfs:label xml:lang="fr">Université</rdfs:label>
+        <rdfs:comment>Établissement d'enseignement supérieur et de recherche.</rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="StructureEnseignement">
+        <rdfs:label xml:lang="fr">Structure d'Enseignement</rdfs:label>
+        <rdfs:comment>Entité regroupant des départements (ex: UFR, Faculté).</rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="UFR">
+        <rdfs:subClassOf rdf:resource="#StructureEnseignement"/>
+        <rdfs:label xml:lang="fr">Unité de Formation et de Recherche</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Faculte">
+        <rdfs:subClassOf rdf:resource="#StructureEnseignement"/>
+        <rdfs:label xml:lang="fr">Faculté</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="EcoleDoctorale">
+        <rdfs:subClassOf rdf:resource="#StructureEnseignement"/>
+        <rdfs:label xml:lang="fr">École Doctorale</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Departement">
+        <rdfs:label xml:lang="fr">Département</rdfs:label>
+        <rdfs:comment>Unité administrative d'enseignement et de recherche.</rdfs:comment>
+    </rdfs:Class>
+
+    <!-- Formations -->
+    <rdfs:Class rdf:ID="Formation">
+        <rdfs:label xml:lang="fr">Formation</rdfs:label>
+        <rdfs:comment>Cursus d'études (Licence, Master, etc.).</rdfs:comment>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Licence">
+        <rdfs:subClassOf rdf:resource="#Formation"/>
+        <rdfs:label xml:lang="fr">Licence</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Master">
+        <rdfs:subClassOf rdf:resource="#Formation"/>
+        <rdfs:label xml:lang="fr">Master</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Doctorat">
+        <rdfs:subClassOf rdf:resource="#Formation"/>
+        <rdfs:label xml:lang="fr">Doctorat</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="UniteEnseignement">
+        <rdfs:label xml:lang="fr">Unité d'Enseignement (UE)</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Maquette">
+        <rdfs:label xml:lang="fr">Maquette de Formation</rdfs:label>
+    </rdfs:Class>
+
+    <!-- Personnes -->
+    <rdfs:Class rdf:ID="Personne">
+        <rdfs:label xml:lang="fr">Personne</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Enseignant">
+        <rdfs:subClassOf rdf:resource="#Personne"/>
+        <rdfs:label xml:lang="fr">Enseignant</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Chercheur">
+        <rdfs:subClassOf rdf:resource="#Personne"/>
+        <rdfs:label xml:lang="fr">Chercheur</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="EnseignantChercheur">
+        <rdfs:subClassOf rdf:resource="#Enseignant"/>
+        <rdfs:subClassOf rdf:resource="#Chercheur"/>
+        <rdfs:label xml:lang="fr">Enseignant-Chercheur</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Etudiant">
+        <rdfs:subClassOf rdf:resource="#Personne"/>
+        <rdfs:label xml:lang="fr">Étudiant</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Doctorant">
+        <rdfs:subClassOf rdf:resource="#Etudiant"/>
+        <rdfs:label xml:lang="fr">Doctorant</rdfs:label>
+    </rdfs:Class>
+
+    <!-- Recherche -->
+    <rdfs:Class rdf:ID="Laboratoire">
+        <rdfs:label xml:lang="fr">Laboratoire de Recherche</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="ProjetRecherche">
+        <rdfs:label xml:lang="fr">Projet de Recherche</rdfs:label>
+    </rdfs:Class>
+
+    <rdfs:Class rdf:ID="Publication">
+        <rdfs:label xml:lang="fr">Publication Scientifique</rdfs:label>
+    </rdfs:Class>
+
+    <!-- ================================================================== -->
+    <!-- Propriétés -->
+    <!-- ================================================================== -->
+
+    <rdf:Property rdf:ID="nom">
+        <rdfs:domain rdf:resource="#Personne"/> 
+        <!-- Also applies to Organization, etc. broadly, but limiting domain in RDFS can be restrictive. 
+             Ideally use a common superclass like Agent or Resource, but let's keep it simple or not define domain for generic props. -->
+        <rdfs:label>Nom</rdfs:label>
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    </rdf:Property>
+
+    <rdf:Property rdf:ID="prenom">
+        <rdfs:domain rdf:resource="#Personne"/>
+        <rdfs:label>Prénom</rdfs:label>
+        <rdfs:range rdf:resource="http://www.w3.org/2000/01/rdf-schema#Literal"/>
+    </rdf:Property>
+
+    <!-- Académique et Structurel -->
+    <rdf:Property rdf:ID="appartientA">
+        <rdfs:domain rdf:resource="#Departement"/>
+        <rdfs:range rdf:resource="#StructureEnseignement"/> <!-- UFR or Faculte -->
+        <rdfs:label>appartient à</rdfs:label>
+    </rdf:Property>
+
+    <rdf:Property rdf:ID="contientDepartement">
+        <rdfs:domain rdf:resource="#StructureEnseignement"/>
+        <rdfs:range rdf:resource="#Departement"/>
+        <rdfs:label>contient le département</rdfs:label>
+    </rdf:Property>
+
+    <rdf:Property rdf:ID="offreFormation">
+        <rdfs:domain rdf:resource="#StructureEnseignement"/>
+        <rdfs:range rdf:resource="#Formation"/>
+        <rdfs:label>offre la formation</rdfs:label>
+    </rdf:Property>
+
+    <!-- Enseignement -->
+    <rdf:Property rdf:ID="enseigne">
+        <rdfs:domain rdf:resource="#Enseignant"/>
+        <rdfs:range rdf:resource="#UniteEnseignement"/>
+        <rdfs:label>enseigne</rdfs:label>
+    </rdf:Property>
+
+    <rdf:Property rdf:ID="estEnseigneePar">
+        <rdfs:domain rdf:resource="#UniteEnseignement"/>
+        <rdfs:range rdf:resource="#Enseignant"/>
+        <rdfs:label>est enseignée par</rdfs:label>
+    </rdf:Property>
+
+    <rdf:Property rdf:ID="inscritDans">
+        <rdfs:domain rdf:resource="#Etudiant"/>
+        <rdfs:range rdf:resource="#Formation"/> <!-- Also EcoleDoctorale for Doctorant -->
+        <rdfs:label>inscrit dans</rdfs:label>
+    </rdf:Property>
+
+    <!-- Recherche -->
+    <rdf:Property rdf:ID="membreDe">
+        <rdfs:domain rdf:resource="#Chercheur"/>
+        <rdfs:range rdf:resource="#Laboratoire"/>
+        <rdfs:label>membre de</rdfs:label>
+    </rdf:Property>
+
+    <rdf:Property rdf:ID="participeA">
+        <rdfs:domain rdf:resource="#Chercheur"/>
+        <rdfs:range rdf:resource="#ProjetRecherche"/>
+        <rdfs:label>participe à</rdfs:label>
+    </rdf:Property>
+
+    <rdf:Property rdf:ID="publie">
+        <rdfs:domain rdf:resource="#Chercheur"/>
+        <rdfs:range rdf:resource="#Publication"/>
+        <rdfs:label>publie</rdfs:label>
+    </rdf:Property>
+
+</rdf:RDF>

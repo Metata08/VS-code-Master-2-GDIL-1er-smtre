@@ -1,0 +1,413 @@
+\documentclass[11pt]{beamer} 
+% aspectratio=169 pour un format écran large moderne, retirez-le si vous voulez du 4:3
+
+% =====================
+% CONFIGURATION ET PACKAGES
+% =====================
+\usetheme{CambridgeUS}
+\usecolortheme{default}
+
+% Configuration des couleurs (Rouge sombre comme demandé)
+\definecolor{darkred}{RGB}{150,0,0}
+\definecolor{ugbblue}{RGB}{0,51,102} % Bleu UGB approximatif pour contraste
+
+\setbeamercolor{title}{bg=darkred, fg=white}
+% \setbeamercolor{frametitle}{fg=darkred, bg=white}
+\setbeamercolor{structure}{fg=darkred}
+\setbeamercolor{item}{fg=darkred}
+\setbeamercolor{block title}{bg=darkred, fg=white}
+\setbeamercolor{block body}{bg=red!5!white, fg=black}
+
+\setbeamerfont{title}{series=\bfseries}
+\setbeamerfont{frametitle}{series=\bfseries}
+
+% Packages utilitaires
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs} % Pour de jolis tableaux
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, raster}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shadows,shapes,shapes.geometric, trees}
+
+% Boîtes personnalisées
+\newtcolorbox{summarybox}[1][]{
+    enhanced,
+    colback=red!5!white,
+    colframe=darkred,
+    fonttitle=\bfseries,
+    title=#1,
+    drop shadow,
+    rounded corners
+}
+% =====================
+% INFOS DOCUMENT
+% =====================
+\title[U-Net \& ViT]{Architectures U-Net et Vision Transformers}
+\subtitle{Fondements, évolutions et applications en segmentation d'images}
+\author[M. GUEYE]{\textbf{Mouhamadou GUEYE}}
+\institute[UGB]{
+    \vspace{0.2cm}
+    \textbf{\color{darkred}Université Gaston Berger de Saint-Louis}\\
+    \vspace{0.1cm}
+    \includegraphics[height=1.2cm]{logo_UGB-Photoroom.png} \\ % Commentez si absent
+    \vspace{0.1cm}
+    UFR de Sciences Appliquées et Technologie \\
+    Master II Informatique -- Gestion de Données et Génie Logiciel (GDIL)
+}
+\date{2024 -- 2025}
+\date{\date}
+
+% =====================
+% DÉBUT PRÉSENTATION
+% =====================
+\begin{document}
+
+% ---------------------
+% Diapo de Titre
+% ---------------------
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% ---------------------
+% Plan
+% ---------------------
+\begin{frame}{Plan de la présentation}
+    \tableofcontents[hideallsubsections]
+\end{frame}
+
+% =====================
+\section{Introduction : Segmentation d'images et évolution}
+% =====================
+
+\begin{frame}{Contexte : La segmentation d'images}
+    \begin{block}{Définition}
+        La segmentation consiste à assigner une étiquette à \textbf{chaque pixel} d'une image. Essentielle en imagerie médicale, télédétection, conduite autonome, etc.
+    \end{block}
+    
+    \vspace{0.5cm}
+    \textbf{Deux grandes familles d'architectures :}
+    \begin{itemize}
+        \item \textbf{Réseaux convolutifs (CNN)} : efficaces, biais de localité, limités en contexte global.
+        \item \textbf{Vision Transformers (ViT)} : attention globale, flexibilité, mais gourmands en données.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \begin{summarybox}[Objectif de la recherche]
+        Comprendre, comparer et combiner U-Net (CNN) et Vision Transformers pour améliorer la segmentation d'images dans des contextes variés (environnement, médical).
+    \end{summarybox}
+\end{frame}
+
+% =====================
+\section{U-Net : Architecture historique}
+% =====================
+
+\begin{frame}{U-Net : Genèse et philosophie}
+    \begin{itemize}
+        \item \textbf{2015} – Ronneberger et al. (Université de Fribourg) pour la segmentation biomédicale.
+        \item \textbf{Forme en U} : encodeur (contraction) + décodeur (expansion) avec \textit{skip connections}.
+        \item \textbf{Idée clé} : combiner contexte global (quoi) et localisation précise (où).
+    \end{itemize}
+    
+    \centering
+    \begin{tikzpicture}[
+        scale=0.7,
+        every node/.style={draw, rounded corners, minimum width=1.5cm, minimum height=0.8cm, fill=red!10, thick, font=\tiny}
+    ]
+        % Encodeur
+        \node (in) at (0,0) {Image};
+        \node (enc1) at (2,0) {Conv 3x3};
+        \node (enc2) at (4,0) {Conv 3x3};
+        \node (pool) at (6,0) {Pool};
+        \node (enc3) at (8,0) {Conv 3x3};
+        \node (enc4) at (10,0) {Conv 3x3};
+        \node (bott) at (12,0) {Bottleneck};
+        % Décodeur
+        \node (up) at (12,-2) {Up-conv};
+        \node (dec4) at (10,-2) {Conv 3x3};
+        \node (dec3) at (8,-2) {Conv 3x3};
+        \node (skip2) at (6,-1) {Skip};
+        \node (dec2) at (4,-2) {Conv 3x3};
+        \node (dec1) at (2,-2) {Conv 3x3};
+        \node (out) at (0,-2) {Segmentation};
+        % Connexions
+        \draw[->] (in)--(enc1); \draw[->] (enc1)--(enc2); \draw[->] (enc2)--(pool);
+        \draw[->] (pool)--(enc3); \draw[->] (enc3)--(enc4); \draw[->] (enc4)--(bott);
+        \draw[->] (bott)--(up); \draw[->] (up)--(dec4); \draw[->] (dec4)--(dec3);
+        \draw[->] (dec3)--(dec2); \draw[->] (dec2)--(dec1); \draw[->] (dec1)--(out);
+        \draw[->, dashed] (enc4) -- (dec4); % skip
+        \draw[->, dashed] (enc2) -- (dec2);
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{U-Net : Éléments clés}
+    \begin{columns}[t]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Encodeur (contraction)}
+                \begin{itemize}
+                    \item Deux convolutions 3×3 + ReLU
+                    \item Max-pooling 2×2
+                    \item Doublement des canaux (64 → 128 → 256 → 512)
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Décodeur (expansion)}
+                \begin{itemize}
+                    \item Up-convolution (transposée)
+                    \item Concaténation avec skip connection
+                    \item Deux convolutions 3×3 + ReLU
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.5cm}
+    \begin{summarybox}[Innovations]
+        \begin{itemize}
+            \item Convolutions \textbf{sans padding} → pas d'artefacts de bordure.
+            \item \textbf{Skip connections} : réinjectent les détails fins de l'encodeur.
+            \item \textbf{Pondération des bordures} dans la fonction de perte pour séparer les objets jointifs.
+        \end{itemize}
+    \end{summarybox}
+\end{frame}
+
+\begin{frame}{U-Net : Applications et résultats}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{llc}
+            \toprule
+            \textbf{Jeu de données} & \textbf{Tâche} & \textbf{Score (IoU)} \\
+            \midrule
+            ISBI 2012 (neurones EM) & Segmentation & Warping error 0.00035 \\
+            PhC-C2DH-U373 (cellules) & Segmentation & 92.0\% \\
+            DIC-HeLa (cellules) & Segmentation & 77.5\% \\
+            \bottomrule
+        \end{tabular}
+        \caption{Performances de U-Net original}
+    \end{table}
+    
+    \vspace{0.3cm}
+    \textbf{Domaines variés :} imagerie satellite, agriculture, conduite autonome.
+\end{frame}
+
+\begin{frame}{U-Net : Variantes modernes}
+    \begin{itemize}
+        \item \textbf{3D U-Net} : pour volumes (IRM, CT) – convolutions 3D.
+        \item \textbf{U-Net++} : skip connections denses pour réduire l'écart sémantique.
+        \item \textbf{Attention U-Net} : portes d'attention pour se focaliser sur les régions d'intérêt.
+        \item \textbf{nnU-Net} : auto-configuration (prétraitement, architecture, entraînement) – standard actuel.
+    \end{itemize}
+    
+    \begin{block}{nnU-Net}
+        Plus de 23 victoires dans des défis de segmentation ; prouve qu'une optimisation méticuleuse du classique surpasse souvent les nouveaux modèles complexes.
+    \end{block}
+\end{frame}
+
+% =====================
+\section{Vision Transformers (ViT)}
+% =====================
+
+\begin{frame}{Vision Transformer : Révolution dans la vision}
+    \begin{itemize}
+        \item \textbf{2017} : "Attention is All You Need" (Transformer en NLP).
+        \item \textbf{2020} : "An Image is Worth 16x16 Words" (Dosovitskiy et al.) – ViT.
+        \item \textbf{Idée} : traiter une image comme une séquence de patches (comme des mots).
+    \end{itemize}
+    
+    \centering
+    \begin{tikzpicture}[
+        scale=0.6,
+        every node/.style={draw, rounded corners, minimum width=1.2cm, minimum height=0.8cm, fill=red!10, thick, font=\tiny}
+    ]
+        \node (img) at (0,0) {Image};
+        \node (patch) at (2,0) {Patches};
+        \node (proj) at (4,0) {Projection};
+        \node (pos) at (6,0) {+ Pos.};
+        \node (trans) at (8,0) {Transformer};
+        \node (cls) at (10,0) {[CLS]};
+        \node (out) at (12,0) {Classification};
+        \draw[->] (img)--(patch); \draw[->] (patch)--(proj); \draw[->] (proj)--(pos);
+        \draw[->] (pos)--(trans); \draw[->] (trans)--(cls); \draw[->] (cls)--(out);
+    \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Architecture du Vision Transformer}
+    \begin{columns}[t]
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Patchification}
+                \begin{itemize}
+                    \item Découpage en patches 16×16.
+                    \item Aplatissement et projection linéaire → \textit{patch embeddings}.
+                \end{itemize}
+            \end{block}
+            \begin{block}{Positional embeddings}
+                Ajout d'un encodage de position (appris) pour conserver la structure spatiale.
+            \end{block}
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \begin{block}{Encodeur Transformer}
+                \begin{itemize}
+                    \item \textbf{Multi-Head Self-Attention (MSA)} : chaque patch interagit avec tous les autres.
+                    \item \textbf{MLP} (deux couches, GELU).
+                    \item \textbf{LayerNorm} avant chaque bloc, connexions résiduelles.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    
+    \vspace{0.3cm}
+    \begin{summarybox}[Propriétés]
+        Champ réceptif \textbf{global dès la première couche} – contrairement aux CNN.
+    \end{summarybox}
+\end{frame}
+
+\begin{frame}{ViT : Inductive bias et compromis données}
+    \begin{itemize}
+        \item \textbf{CNN} : biais de localité et d'équivariance → efficace avec peu de données.
+        \item \textbf{ViT} : peu de biais, nécessite de grands ensembles (ImageNet-21k, JFT-300M) pour surpasser les CNN.
+        \item Sur petits datasets (CIFAR-10, ImageNet-1k), ViT peut sous-performer sans techniques d'augmentation ou distillation (DeiT).
+    \end{itemize}
+    
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{lccc}
+            \toprule
+            \textbf{Modèle} & \textbf{Pré-entraînement} & \textbf{ImageNet top-1} & \textbf{Compute (TPUv3-days)} \\
+            \midrule
+            ViT-B/16 & JFT-300M & 84.15\% & 0.13k \\
+            ViT-L/16 & JFT-300M & 87.12\% & 0.6k \\
+            ViT-H/14 & JFT-300M & 88.55\% & 2.5k \\
+            BiT-L (ResNet) & JFT-300M & 87.54\% & 9.9k \\
+            \bottomrule
+        \end{tabular}
+        \caption{Comparaison ViT vs ResNet (source : article ViT)}
+    \end{table}
+\end{frame}
+
+\begin{frame}{Variantes et avancées récentes}
+    \begin{itemize}
+        \item \textbf{Swin Transformer} : attention par fenêtres décalées, hiérarchique, linéaire en complexité.
+        \item \textbf{DeiT} : distillation pour l'efficacité en données.
+        \item \textbf{MAE (Masked Autoencoder)} : pré-entraînement auto-supervisé par reconstruction de patches masqués.
+        \item \textbf{CLIP} : alignement vision-langage (double encodeur ViT + texte).
+    \end{itemize}
+    
+    \begin{block}{Vers les modèles vision-langage-action (VLA)}
+        ViT devient le backbone visuel de systèmes multimodaux (ex: Flamingo, PaLI) et robotiques.
+    \end{block}
+\end{frame}
+
+% =====================
+\section{Comparaison et hybridation U-Net / ViT}
+% =====================
+
+\begin{frame}{U-Net vs ViT : forces et faiblesses}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{lp{2.8cm}p{2.8cm}}
+            \toprule
+            \textbf{Caractéristique} & \textbf{U-Net (CNN)} & \textbf{Vision Transformer} \\
+            \midrule
+            Biais inductif & Fort (localité) & Faible (global) \\
+            Réceptif champ & Local, croît avec profondeur & Global dès la première couche \\
+            Efficacité données & Excellente & Nécessite grands datasets \\
+            Segmentation & Très bonne (précision fine) & Bonne avec adaptations (SETR, SegFormer) \\
+            Complexité & Linéaire en pixels & Quadratique (mais optimisée par fenêtres) \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
+\begin{frame}{Modèles hybrides : le meilleur des deux mondes}
+    \begin{itemize}
+        \item \textbf{TransUNet} : encodeur Transformer (ViT) pour le contexte global, décodeur CNN pour la localisation fine.
+        \item \textbf{Swin-Unet} : encodeur Swin Transformer (hiérarchique) avec skip connections.
+    \end{itemize}
+    
+    \begin{summarybox}[Avantages]
+        \begin{itemize}
+            \item Contexte à longue portée (dépendances globales) + précision spatiale.
+            \item Particulièrement efficace pour la segmentation d'organes multiples (ex: foie/estomac) et la télédétection.
+        \end{itemize}
+    \end{summarybox}
+    
+    \textbf{Résultats :} TransUNet obtient des scores Dice supérieurs aux CNN purs sur des benchmarks comme Synapse multi-organes.
+\end{frame}
+
+% =====================
+\section{Perspectives pour la recherche}
+% =====================
+
+\begin{frame}{Applications visées : cartographie des risques de bilharziose}
+    \begin{block}{Contexte}
+        Bassin du fleuve Sénégal – maladie parasitaire liée à la végétation aquatique (habitat des mollusques hôtes).
+    \end{block}
+    
+    \textbf{Objectif :} Segmenter automatiquement les zones à risque à partir d'images satellite/drone.
+    
+    \begin{itemize}
+        \item \textbf{U-Net} : baseline actuelle (segmentation précise de la végétation).
+        \item \textbf{ViT / hybrides} : meilleure distinction des contextes (eau stagnante vs courante) grâce à l'attention globale.
+        \item \textbf{VLM (ex: CLIP)} : intégration de descriptions textuelles pour améliorer la robustesse.
+    \end{itemize}
+    
+    \vspace{0.2cm}
+    \begin{summarybox}[Feuille de route]
+        \begin{enumerate}
+            \item Utiliser TransUNet ou Swin-Unet pré-entraîné sur ImageNet.
+            \item Affiner avec des images locales (transfer learning).
+            \item Explorer l'apprentissage auto-supervisé (MAE) sur données non étiquetées.
+        \end{enumerate}
+    \end{summarybox}
+\end{frame}
+
+% =====================
+\section{Conclusion}
+% =====================
+
+\begin{frame}{Conclusion}
+    \begin{itemize}
+        \item \textbf{U-Net} : architecture mature, robuste, idéale pour la segmentation précise avec peu de données.
+        \item \textbf{Vision Transformers} : flexibilité, contexte global, excellentes performances à grande échelle.
+        \item \textbf{Hybrides (TransUNet, Swin-Unet)} : combinent les forces des deux mondes.
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    \begin{summarybox}[Perspectives]
+        Pour la cartographie environnementale, les modèles hybrides semblent les plus prometteurs. L'intégration de modalités textuelles (via CLIP) pourrait encore améliorer la généralisation.
+    \end{summarybox}
+    
+    \vspace{0.3cm}
+    \centering
+    \large \textcolor{darkred}{Merci de votre attention – Jërëjëf !}
+\end{frame}
+
+% =====================
+\section{Références}
+% =====================
+
+\begin{frame}{Références principales}
+    \begin{thebibliography}{99}
+        \bibitem{unet} Ronneberger, O., Fischer, P., \& Brox, T. (2015). \textit{U-Net: Convolutional Networks for Biomedical Image Segmentation}. MICCAI.
+        
+        \bibitem{vit} Dosovitskiy, A., et al. (2020). \textit{An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale}. ICLR.
+        
+        \bibitem{swin} Liu, Z., et al. (2021). \textit{Swin Transformer: Hierarchical Vision Transformer using Shifted Windows}. ICCV.
+        
+        \bibitem{transunet} Chen, J., et al. (2021). \textit{TransUNet: Transformers Make Strong Encoders for Medical Image Segmentation}. arXiv.
+        
+        \bibitem{clip} Radford, A., et al. (2021). \textit{Learning Transferable Visual Models From Natural Language Supervision}. ICML.
+        
+        \bibitem{nnu} Isensee, F., et al. (2021). \textit{nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation}. Nature Methods.
+    \end{thebibliography}
+\end{frame}
+
+\end{document}

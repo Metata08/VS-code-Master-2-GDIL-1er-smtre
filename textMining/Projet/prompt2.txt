@@ -1,0 +1,49 @@
+PLAN DE PROJET ADAPTÉ AU CONTEXTE DES VACANCES
+Philosophie de Travail : Flexibilité et Collaboration
+Travail en Binôme : La plupart des tâches techniques seront menées par deux personnes. Cela permet de partager les idées, de se débloquer mutuellement et d'assurer la continuité si l'un des deux est absent.
+Communication Quotidienne : Un bref message chaque matin sur un groupe WhatsApp/Telegram ("Voilà ce que je prévois de faire aujourd'hui") pour rester synchronisés.
+Outils Collaboratifs : Utiliser Google Colab pour le notebook de code. Cela permet à tout le monde de voir les avancées en temps réel et même de travailler sur le même fichier simultanément. Le dépôt GitHub reste essentiel pour la version finale.
+Répartition des Rôles et Calendrier Détaillé
+Équipe et Rôles Flexibles :
+Mouhamadou (Chef de groupe) : Coordinateur général, responsable de l'intégration finale et lead sur l'évaluation et l'interprétation des résultats.
+Daouda : Lead sur la compréhension et le traitement initial des données (colonnes structurées).
+Anta : Lead sur le traitement du langage naturel (NLP) et l'implémentation de l'algorithme de clustering.
+Phase 1 : Lancement et Exploration en Équipe (Jusqu'au 19 août)
+Action 1 | Admin & Setup (Mouhamadou) :
+Inscrire le groupe sur le document partagé.
+Créer le groupe de discussion et le dépôt GitHub/Google Colab.
+Action 2 | Exploration des Données (EDA) en binôme (Daouda et Anta) :
+Tâche : Travailler ensemble sur le même notebook Google Colab pour explorer les données.
+Daouda se concentre sur l'analyse des colonnes numériques (budget, popularity, etc.) et des colonnes à structure complexe comme genres et keywords.
+Anta se concentre sur l'analyse de la colonne textuelle overview (longueur des résumés, mots les plus fréquents avant nettoyage).
+Mouhamadou supervise et pose des questions pour s'assurer que l'exploration est complète et orientée vers l'objectif du clustering.
+Phase 2 : Le Cœur Technique - Prétraitement en Parallèle (20 août - 25 août)
+C'est ici que la répartition flexible est cruciale. Daouda et Anta travaillent sur des tâches parallèles, ce qui évite les blocages.
+Action 3 | Prétraitement des Données (Daouda et Anta) :
+Tâche A (Lead : Daouda) : Nettoyer et extraire les informations des colonnes genres, keywords, cast (3 acteurs principaux) et crew (réalisateur). C'est un travail de manipulation de chaînes de caractères et de structures de données.
+Tâche B (Lead : Anta) : Nettoyer et prétraiter la colonne textuelle overview. C'est le cœur du Text Mining : tokenisation, suppression des mots-vides, et surtout lemmatisation (plus qualitatif que le stemming). C'est une tâche qui demande de la rigueur et correspond bien à une personne "brave".
+Action 4 | Création des Caractéristiques (Tous ensemble) :
+Tâche : Organiser une session de travail commune (en ligne ou en personne) pour :
+Combiner les textes nettoyés par Daouda et Anta en une seule "soupe" de mots pour chaque film.
+Appliquer le TfidfVectorizer sur cette soupe. Discuter ensemble des paramètres importants (comme max_features pour limiter la taille du vocabulaire). Mouhamadou anime la discussion pour prendre la décision finale.
+Phase 3 : Modélisation et Interprétation en Binôme (24 août - 28 août)
+Action 5 | Modélisation et Évaluation Technique (Anta et Mouhamadou) :
+Tâche : Anta et Mouhamadou travaillent en binôme sur cette partie.
+Anta (Lead technique) écrit le code pour :
+Implémenter la méthode du coude (Elbow Method) pour trouver le k optimal.
+Entraîner le modèle KMeans final avec le k choisi.
+Mouhamadou (Lead interprétation) utilise les résultats d'Anta pour :
+Calculer le Score de Silhouette pour valider la qualité des clusters.
+Préparer les données pour l'analyse qualitative.
+Action 6 | Analyse des Clusters (Tous ensemble) :
+Tâche : La partie la plus intéressante ! Organiser une session où vous regardez les films contenus dans chaque cluster.
+Mouhamadou anime la session : "Ok, regardons le cluster 3. Quels films y a-t-il ?".
+Tous ensemble, vous déterminez la nature de chaque cluster (ex: "Films d'action américains à gros budget", "Drames indépendants", etc.). Daouda, avec sa connaissance initiale des données, aura un avis précieux ici.
+Phase 4 : Rédaction du Rapport et Soumission (27 août - 31 août)
+Le travail de rédaction est réparti logiquement en fonction des tâches effectuées.
+Introduction & Méthodes (Partie NLP) (Anta) : Elle rédige l'introduction et la partie des méthodes concernant son travail sur le texte (overview, lemmatisation, etc.).
+Méthodes (Partie Données Structurées) (Daouda) : Il rédige la description du dataset et la partie des méthodes sur le nettoyage des colonnes genres, cast, etc.
+Évaluation & Résultats (Mouhamadou) : Il rédige la partie la plus importante : la présentation des clusters, les tableaux, les graphiques (méthode du coude) et l'interprétation des résultats.
+Conclusion & Relecture finale (Tous) :
+Faites une relecture croisée : Anta lit la partie de Daouda, Daouda celle de Mouhamadou, etc.
+Mouhamadou, en tant que chef de groupe, assemble toutes les parties, harmonise le style et prépare le package final (ZIP avec code + PDF) pour la soumission.

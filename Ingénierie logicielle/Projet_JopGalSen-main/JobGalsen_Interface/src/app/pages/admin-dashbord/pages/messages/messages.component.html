@@ -1,0 +1,114 @@
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="mb-4">
+    <h1 class="fw-bold mb-1">Messages & Notifications</h1>
+    <p class="text-muted">Communiquez avec les utilisateurs</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Messages non lus</p>
+          <h3 class="fw-bold mb-0 text-warning">{{ unreadCount }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Total messages</p>
+          <h3 class="fw-bold mb-0">{{ messages.length }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <p class="text-muted small mb-1">Conversations actives</p>
+          <h3 class="fw-bold mb-0 text-success">{{ activeConversations }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages Interface -->
+  <div class="row g-4">
+    <!-- Messages List -->
+    <div class="col-12 col-lg-4">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white">
+          <h5 class="card-title mb-3 fw-bold">Conversations</h5>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text" class="form-control" placeholder="Rechercher..." [(ngModel)]="searchTerm">
+          </div>
+        </div>
+        <div class="card-body p-0 messages-list">
+          <div *ngFor="let message of filteredMessages" 
+              (click)="selectMessage(message)"
+              class="message-item p-3 border-bottom cursor-pointer"
+              [ngClass]="{'message-unread': message.unread, 'active': selectedMessage?.id === message.id}">
+            <div class="d-flex align-items-start gap-3">
+              <div class="user-avatar">{{ getInitials(message.sender) }}</div>
+              <div class="flex-fill min-w-0">
+                <div class="d-flex justify-content-between align-items-start">
+                  <p class="fw-semibold mb-1 small">{{ message.sender }}</p>
+                  <span class="text-muted" style="font-size: 0.75rem;">{{ message.date }}</span>
+                </div>
+                <p class="text-muted mb-0 small text-truncate">{{ message.preview }}</p>
+              </div>
+              <span *ngIf="message.unread" class="badge bg-primary rounded-pill">•</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message Detail -->
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm" style="height: 600px; display: flex; flex-direction: column;">
+        <div class="card-header bg-white">
+          <div class="d-flex align-items-center gap-3">
+            <div class="user-avatar">FD</div>
+            <div>
+              <h5 class="card-title mb-0 fw-bold">Fatou Diallo</h5>
+              <p class="text-muted mb-0 small">En ligne</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-body flex-fill overflow-auto">
+          <div class="mb-4">
+            <!-- Received Message -->
+            <div class="d-flex gap-3 mb-4">
+              <div class="user-avatar flex-shrink-0">FD</div>
+              <div class="message-bubble received">
+                <p class="mb-1">Bonjour, j'ai une question concernant mon compte. Pouvez-vous m'aider ?</p>
+                <p class="text-muted mb-0" style="font-size: 0.75rem;">10:30</p>
+              </div>
+            </div>
+
+            <!-- Sent Message -->
+            <div class="d-flex gap-3 justify-content-end">
+              <div class="message-bubble sent">
+                <p class="mb-1">Bien sûr ! Je suis là pour vous aider. Quelle est votre question ?</p>
+                <p class="mb-0" style="font-size: 0.75rem; opacity: 0.8;">10:32</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-white">
+          <div class="input-group">
+            <textarea class="form-control" rows="2" placeholder="Tapez votre message..." [(ngModel)]="messageText"></textarea>
+            <button class="btn btn-primary" (click)="sendMessage()">
+              <i class="bi bi-send"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

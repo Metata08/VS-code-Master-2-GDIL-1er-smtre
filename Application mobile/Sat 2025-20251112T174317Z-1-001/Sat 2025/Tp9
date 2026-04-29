@@ -1,0 +1,39 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+// Importez tous les écrans que vous avez créés.
+import '../screens/home_screen.dart';
+import '../screens/login_screen.dart';
+import '../screens/report_screen.dart';
+/// Ce Provider contiendra notre configuration de GoRouter.
+/// En le mettant dans un Provider, on pourra y accéder facilement
+/// depuis n'importe où dans l'application si nécessaire.
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    // La route initiale quand l'application se lance.
+    initialLocation: '/login',
+// La liste de toutes les routes (adresses) de notre application.
+    routes: [
+      // Route pour l'écran de connexion.
+      GoRoute(
+        path: '/login',
+        name: 'login', // Un nom unique pour cette route.
+        builder: (context, state) => const LoginScreen(),
+      ),
+
+      // Route pour l'écran d'accueil.
+      GoRoute(
+        path: '/home',
+        name: 'home',
+        builder: (context, state) => const HomeScreen(),
+      ),
+
+      // Route pour l'écran de création de signalement.
+      GoRoute(
+        path: '/report',
+        name: 'report',
+        builder: (context, state) => const ReportScreen(),
+      ),
+    ],
+  );
+});
+

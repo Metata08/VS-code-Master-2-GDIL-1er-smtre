@@ -1,0 +1,75 @@
+PLAN DE PROJET : TEXT MINING
+Titre du Projet : Projet #6 - Clustering Plat de Documents : Segmentation de Films par Caractéristiques.
+Équipe :
+Mouhamed (Chef de groupe) : Coordination, intégration finale, supervision de l'évaluation, et gestion du versionnage (dépôt Git).
+Daouda : Responsable de l'exploration et du prétraitement des données (Data Cleaning & Feature Engineering).
+Anta : Responsable de la modélisation (implémentation de k-means) et de la recherche bibliographique (partie "Méthodes" et "Introduction").
+Objectif Final : Développer un modèle de clustering non supervisé (k-means) pour regrouper des films du jeu de données "tmdb_5000_movies" en clusters pertinents, basés sur leurs caractéristiques (intrigue, genres, acteurs, etc.). Le projet sera livré sous forme d'un code fonctionnel et d'un rapport de synthèse au format PDF avant le 31 août 2025, 23:59.
+Calendrier et Plan d'Action Détaillé (14 août - 31 août 2025)
+Le délai est court, ce qui exige une organisation rigoureuse et une communication constante.
+Phase 1 : Initialisation et Exploration (Jusqu'au 18 août)
+Objectif : Comprendre le projet, les données et mettre en place l'environnement de travail.
+Action 1 | Tâche Administrative (Mouhamed) - À faire immédiatement :
+Inscrire officiellement votre groupe et le sujet #6 sur le document Google Drive partagé par le professeur.
+Action 2 | Mise en place de l'environnement (Tous les membres) :
+Outils : Python 3.x, Jupyter Notebook ou VS Code.
+Bibliothèques à installer : pandas (pour la manipulation de données), numpy (calculs), scikit-learn (pour le modèle k-means et le prétraitement), nltk (pour le traitement de texte), matplotlib & seaborn (pour la visualisation).
+Gestion de code (Mouhamed) : Créer un dépôt privé sur GitHub ou GitLab pour partager le code, les notebooks et le rapport. Inviter Daouda et Anta comme collaborateurs.
+Action 3 | Exploration des Données (EDA - Exploratory Data Analysis) (Lead : Daouda) :
+Charger le fichier tmdb_5000_movies.csv avec pandas.
+Analyser la structure : df.info(), df.head(), df.columns.
+Identifier les colonnes clés pour le clustering : overview (intrigue), genres, keywords, cast (acteurs), crew (réalisateur).
+Vérifier les données manquantes (df.isnull().sum()) et décider comment les gérer (supprimer les lignes/colonnes ou les remplir).
+Faire des visualisations simples pour comprendre la distribution des données (ex: les genres les plus populaires).
+Phase 2 : Prétraitement et Ingénierie des Caractéristiques (19 août - 23 août)
+Objectif : Transformer les données brutes en un format numérique que l'algorithme k-means peut comprendre. C'est l'étape la plus critique.
+Action 4 | Prétraitement des données textuelles (Lead : Daouda, avec l'appui d'Anta) :
+Nettoyage du texte (overview, genres, etc.) :
+Mettre tout en minuscule.
+Supprimer la ponctuation et les chiffres.
+Tokenisation : Séparer le texte en mots.
+Suppression des "Stop Words" : Enlever les mots courants (ex: "le", "la", "the", "a") en utilisant la liste de nltk.
+Racinisation (Stemming/Lemmatization) : Réduire les mots à leur racine (ex: "running", "ran" -> "run"). La lemmatisation est souvent meilleure.
+Action 5 | Ingénierie des Caractéristiques (Feature Engineering) (Lead : Daouda) :
+Combiner les caractéristiques textuelles : Créer une seule colonne "soup" (mélange) qui concatène l'intrigue, les genres, les mots-clés, les 3 acteurs principaux et le nom du réalisateur. Cela crée un super-document pour chaque film.
+Vectorisation du texte : Transformer cette "soup" de texte en vecteurs numériques.
+Méthode recommandée : Utiliser TfidfVectorizer de scikit-learn. Cette méthode donne plus de poids aux mots qui sont importants pour un film spécifique mais pas courants dans tous les autres films.
+Phase 3 : Modélisation et Entraînement (22 août - 26 août)
+Objectif : Appliquer l'algorithme k-means et trouver le nombre optimal de clusters.
+Action 6 | Implémentation de K-Means (Lead : Anta) :
+Appliquer l'algorithme KMeans de scikit-learn sur les vecteurs TF-IDF créés à l'étape précédente.
+Déterminer le nombre de clusters (k) : C'est un point clé.
+Utiliser la méthode du coude (Elbow Method) : Faire tourner k-means pour différentes valeurs de k (ex: de 2 à 20) et tracer la somme des carrés des distances (l'inertie). Le "coude" sur le graphique est un bon indicateur pour le k optimal.
+Mouhamed peut aider à créer les visualisations pour cette partie.
+Action 7 | Entraînement du modèle final (Anta) :
+Une fois le k optimal choisi, entraîner le modèle k-means final avec cette valeur.
+Assigner chaque film à un cluster en utilisant kmeans.labels_.
+Phase 4 : Évaluation et Interprétation (25 août - 28 août)
+Objectif : Analyser les clusters formés pour vérifier s'ils sont cohérents et utiles.
+Action 8 | Évaluation des Clusters (Lead : Mouhamed) :
+Évaluation quantitative : Utiliser des métriques comme le Score de Silhouette pour évaluer la qualité des clusters (un score proche de 1 est bon).
+Évaluation qualitative (la plus importante) :
+Pour chaque cluster, extraire les films qui s'y trouvent.
+Observer les titres, les genres, les mots-clés communs.
+Donner un nom à chaque cluster. Par exemple : "Cluster 0: Blockbusters de Science-Fiction", "Cluster 1: Comédies Romantiques", "Cluster 2: Films d'Auteurs Européens", etc. C'est une excellente façon de montrer que vous avez compris les résultats.
+Présenter ces résultats sous forme de tableaux clairs dans le rapport.
+Phase 5 : Rédaction du Rapport et Finalisation (26 août - 31 août)
+Objectif : Produire un rapport de haute qualité et soumettre le projet. La rédaction doit commencer en parallèle des dernières phases techniques.
+Action 9 | Rédaction du Rapport (Tous les membres) :
+Utiliser la structure demandée par le professeur :
+Introduction (Anta) : Présenter la problématique (comment classer des milliers de films ?), les objectifs, la motivation, et le plan du rapport.
+Méthodes (Daouda et Anta) :
+Décrire le jeu de données.
+Expliquer en détail toutes les étapes de prétraitement et de vectorisation (TF-IDF).
+Présenter l'algorithme k-means et la méthode du coude.
+Évaluation (Mouhamed) : Présenter les résultats : le graphique du coude, les tableaux décrivant chaque cluster (avec des exemples de films), et discuter de la pertinence des regroupements.
+Conclusion (Tous) : Résumer le travail, ce que vous avez appris, les difficultés rencontrées (ex: le choix de k) et les améliorations possibles (ex: utiliser d'autres algorithmes).
+Références (Anta) : Citer les articles de blog, la documentation scikit-learn, ou tout autre source utilisée.
+Action 10 | Finalisation et Soumission (Mouhamed) - 30-31 août :
+Relire l'intégralité du rapport pour corriger les fautes.
+S'assurer que le code est propre, commenté et fonctionnel.
+Créer un fichier ZIP contenant :
+Le rapport final (Rapport_Projet_TextMining_GroupeX.pdf).
+Le code source (projet_clustering.py ou projet_clustering.ipynb).
+Un fichier README.md expliquant comment lancer le code.
+Envoyer le projet par mail à cmb.dione@ugb.edu.sn avant le 31 août 2025, 23:59.

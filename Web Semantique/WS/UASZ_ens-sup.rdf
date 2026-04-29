@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF 
+    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+    xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:ens="http://www.ugb.sn/ressources/ens-sup.rdfs#"
+    xml:base="http://www.uasz.sn/donnees/uasz.rdf#">
+
+    <!-- UASZ -->
+    <ens:Universite rdf:ID="UASZ">
+        <ens:nom>Université Assane Seck de Ziguinchor</ens:nom>
+    </ens:Universite>
+
+    <!-- UFR Sciences -->
+    <ens:UFR rdf:ID="UFR_Sciences">
+        <ens:nom>Sciences et Technologies</ens:nom>
+        <ens:offreFormation rdf:resource="#Licence_Maths"/>
+    </ens:UFR>
+
+    <ens:Departement rdf:ID="Dept_Maths">
+        <ens:nom>Département de Mathématiques</ens:nom>
+        <ens:appartientA rdf:resource="#UFR_Sciences"/>
+    </ens:Departement>
+
+    <!-- Formations -->
+    <ens:Licence rdf:ID="Licence_Maths">
+        <ens:nom>Licence Mathématiques Appliquées</ens:nom>
+    </ens:Licence>
+
+    <!-- Personnes -->
+    <ens:Enseignant rdf:ID="Dr_Goudiaby">
+        <ens:nom>Goudiaby</ens:nom>
+        <ens:prenom>Amadou</ens:prenom>
+    </ens:Enseignant>
+
+    <ens:Etudiant rdf:ID="Etudiant_Diedhiou">
+        <ens:nom>Diedhiou</ens:nom>
+        <ens:prenom>Awa</ens:prenom>
+        <ens:inscritDans rdf:resource="#Licence_Maths"/>
+    </ens:Etudiant>
+
+</rdf:RDF>

@@ -1,0 +1,1 @@
+La recherche d’information permet de retrouver des documents pertinents à partir d’une requête utilisateur.

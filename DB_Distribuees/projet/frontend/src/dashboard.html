@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiblioUniv - Dashboard </title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="bg-background">
+    <div class="d-flex min-vh-100">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar d-flex flex-column py-4">
+            <div class="px-4 mb-5">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary rounded-xl p-2.5 d-flex align-items-center justify-content-center shadow-lg"
+                        style="width: 44px; height: 44px;">
+                        <i data-lucide="library" class="text-white" style="width: 24px;"></i>
+                    </div>
+                    <span class="h4 mb-0 font-bold font-display text-white">BiblioUniv</span>
+                </div>
+            </div>
+
+            <nav class="flex-grow-1">
+                <ul class="list-unstyled">
+                    <li><a href="dashboard.html" class="nav-link active"><i
+                                data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+                    <li><a href="etudiants.html" class="nav-link"><i data-lucide="users"></i><span>Étudiants</span></a>
+                    </li>
+                    <li><a href="ouvrages.html" class="nav-link"><i data-lucide="book-open"></i><span>Ouvrage</span></a>
+                    </li>
+                    <li><a href="emprunts.html" class="nav-link"><i data-lucide="arrow-left-right"></i><span>Prêts &
+                                Retours</span></a></li>
+                    <li class="px-3 mt-4 mb-2"><span
+                            class="text-xs text-slate-500 font-bold uppercase tracking-widest px-3">Analyst</span></li>
+                    <li><a href="requetes.html" class="nav-link"><i data-lucide="pie-chart"></i><span>Bilans &
+                                Stats</span></a></li>
+                    <li><a href="employes.html" class="nav-link"><i
+                                data-lucide="shield-check"></i><span>Administration</span></a></li>
+                </ul>
+            </nav>
+
+            <div class="px-4 mt-auto">
+                <div class="p-4 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm">
+                    <p class="text-xs text-white/30 mb-0">© <span id="year"></span> BiblioUniv</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <!-- Header -->
+            <header class="header justify-content-between">
+                <div class="d-flex align-items-center gap-4">
+                    <div class="d-flex flex-column">
+                        <h1 id="dashTitle" class="h4 mb-0 font-bold font-display text-slate-900">Vue Globale</h1>
+                        <p id="dashDesc" class="text-xs text-muted-foreground mb-0 font-medium">Analyse consolidée du
+                            réseau UGB & UAD</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div
+                        class="d-flex align-items-center gap-3 px-4 py-2 bg-white rounded-2xl border border-slate-200 shadow-sm transition-all hover:border-blue-400">
+                        <i data-lucide="search" class="text-slate-400" style="width: 18px;"></i>
+                        <select id="universitySelector"
+                            class="form-select form-select-sm border-0 bg-transparent p-0 font-bold text-slate-700 shadow-none"
+                            style="width: 160px;">
+                            <option value="ALL">Tout le Réseau</option>
+                            <option value="UGB">UGB Gaston Berger</option>
+                            <option value="UAD">UAD Alioune Diop</option>
+                        </select>
+                    </div>
+                    <button
+                        class="btn btn-ghost p-2.5 rounded-xl border border-slate-200 bg-white shadow-sm hover:bg-slate-50 position-relative">
+                        <i data-lucide="bell" style="width: 20px;" class="text-slate-600"></i>
+                        <span
+                            class="position-absolute top-0 start-100 translate-middle p-1.5 bg-destructive border border-white rounded-full"></span>
+                    </button>
+                    <div class="vr mx-2 bg-slate-200" style="height: 32px; width: 1.5px; opacity: 1;"></div>
+                    <button
+                        class="btn btn-ghost px-2 py-1 rounded-xl d-flex align-items-center gap-2 hover:bg-slate-50 transition-all">
+                        <div class="bg-indigo-600 rounded-lg p-1.5 text-white font-bold text-xs" id="userInitial">SA
+                        </div>
+                        <div class="text-start d-none d-md-block">
+                            <p id="userName" class="text-xs font-bold mb-0 leading-tight">Utilisateur</p>
+                            <p id="userRole" class="text-xs text-muted-foreground mb-0">Rôle</p>
+                        </div>
+                    </button>
+                    <div class="vr mx-2 bg-slate-200" style="height: 32px; width: 1.5px; opacity: 1;"></div>
+                    <button
+                        class="btn btn-ghost p-2.5 rounded-xl border border-slate-200 bg-white shadow-sm hover:bg-red-50 hover:text-red-600 hover:border-red-100 transition-all btn-logout"
+                        title="Déconnexion">
+                        <i data-lucide="log-out" style="width: 20px;"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="p-4 p-xl-5">
+                <!-- Welcome Banner -->
+                <div class="p-5 rounded-3xl bg-dark text-white mb-5 position-relative overflow-hidden animate-slide-up"
+                    style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+                    <div class="position-relative z-1 max-w-2xl">
+                        <h2 class="display-6 font-bold font-display mb-3 text-white">Bienvenue sur BiblioUniv</h2>
+                        <p id="infoText" class="lead text-slate-300 mb-4 opacity-80"
+                            style="font-size: 1.1rem; line-height: 1.6;">
+                            Une interface unifiée pour gérer le savoir partagé. Suivez les flux de prêts et optimisez le
+                            stock de vos bibliothèques en temps réel.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <button class="btn btn-primary-gradient px-4 py-2.5 rounded-xl font-bold">Consulter les
+                                Alertes</button>
+                            <button
+                                class="btn btn-outline-light px-4 py-2.5 rounded-xl font-bold border-white/20 hover:bg-white/10">Guide
+                                d'utilisation</button>
+                        </div>
+                    </div>
+                    <!-- Decorative Circles -->
+                    <div
+                        class="position-absolute top-0 end-0 mt-n5 me-n5 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl">
+                    </div>
+                    <div
+                        class="position-absolute bottom-0 start-50 mb-n5 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl">
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="row g-4 mb-5 animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div class="p-3 bg-blue-50 rounded-2xl">
+                                    <i data-lucide="users" class="text-blue-600" style="width: 24px;"></i>
+                                </div>
+                                <span
+                                    class="badge bg-emerald-500/10 text-emerald-600 rounded-pill font-bold px-2 py-1 text-xs">+12%</span>
+                            </div>
+                            <h4 class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">Étudiants Actifs
+                            </h4>
+                            <h2 id="statEtudiants" class="display-6 font-bold text-slate-900 mb-0">--</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div class="p-3 bg-emerald-50 rounded-2xl">
+                                    <i data-lucide="book" class="text-emerald-600" style="width: 24px;"></i>
+                                </div>
+                                <span
+                                    class="badge bg-emerald-500/10 text-emerald-600 rounded-pill font-bold px-2 py-1 text-xs">Stock
+                                    OK</span>
+                            </div>
+                            <h4 class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">Ouvrages</h4>
+                            <h2 id="statOuvrages" class="display-6 font-bold text-slate-900 mb-0">--</h2>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <div class="d-flex align-items-center justify-content-between mb-4">
+                                <div class="p-3 bg-amber-50 rounded-2xl">
+                                    <i data-lucide="refresh-cw" class="text-amber-600" style="width: 24px;"></i>
+                                </div>
+                                <span
+                                    class="badge bg-amber-500/10 text-amber-600 rounded-pill font-bold px-2 py-1 text-xs">À
+                                    suivre</span>
+                            </div>
+                            <h4 class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">Prêts en cours
+                            </h4>
+                            <h2 id="statEmprunts" class="display-6 font-bold text-slate-900 mb-0">--</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Sections -->
+                <div class="row g-5 animate-slide-up" style="animation-delay: 0.2s;">
+                    <!-- Distribution Chart Placeholder -->
+                    <div class="col-lg-8">
+                        <div class="stat-card h-100 p-0 overflow-hidden">
+                            <div class="p-4 border-bottom d-flex align-items-center justify-content-between">
+                                <h3 class="h5 mb-0 font-bold font-display">Utilisation des Bibliothèques</h3>
+                                <button class="btn btn-ghost btn-sm text-xs font-bold text-blue-600">Détails <i
+                                        data-lucide="chevron-right" style="width: 14px;"></i></button>
+                            </div>
+                            <div class="p-5 d-flex flex-column align-items-center justify-content-center bg-slate-50/50"
+                                style="min-height: 250px;">
+                                <div class="row g-4 w-100">
+                                    <div class="col-md-6 border-end">
+                                        <div class="text-center">
+                                            <p
+                                                class="text-xs text-muted-foreground uppercase font-bold tracking-widest mb-3">
+                                                Ressources UGB</p>
+                                            <div class="d-flex justify-content-center gap-4">
+                                                <div>
+                                                    <h4 id="distEtuUGB" class="h2 font-bold mb-0">0</h4>
+                                                    <p class="text-xs text-muted-foreground mb-0">Étudiants</p>
+                                                </div>
+                                                <div>
+                                                    <h4 id="distOuvUGB" class="h2 font-bold mb-0">0</h4>
+                                                    <p class="text-xs text-muted-foreground mb-0">Ouvrages</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="text-center">
+                                            <p
+                                                class="text-xs text-muted-foreground uppercase font-bold tracking-widest mb-3">
+                                                Ressources UAD</p>
+                                            <div class="d-flex justify-content-center gap-4">
+                                                <div>
+                                                    <h4 id="distEtuUAD" class="h2 font-bold mb-0">0</h4>
+                                                    <p class="text-xs text-muted-foreground mb-0">Étudiants</p>
+                                                </div>
+                                                <div>
+                                                    <h4 id="distOuvUAD" class="h2 font-bold mb-0">0</h4>
+                                                    <p class="text-xs text-muted-foreground mb-0">Ouvrages</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Activity -->
+                    <div class="col-lg-4">
+                        <div class="stat-card h-100">
+                            <h3 class="h5 mb-4 font-bold font-display">Flux de Données</h3>
+                            <div class="d-flex flex-column gap-4">
+                                <div class="d-flex gap-3 align-items-start">
+                                    <div class="mt-1 p-2 bg-emerald-100 rounded-lg"><i data-lucide="arrow-up-right"
+                                            class="text-emerald-700" style="width: 14px;"></i></div>
+                                    <div>
+                                        <p class="text-sm font-bold mb-0">Nouvel Emprunt enregistré</p>
+                                        <p class="text-xs text-muted-foreground mb-0">Il y a 2 minutes • Site UGB</p>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-3 align-items-start">
+                                    <div class="mt-1 p-2 bg-blue-100 rounded-lg"><i data-lucide="user-plus"
+                                            class="text-blue-700" style="width: 14px;"></i></div>
+                                    <div>
+                                        <p class="text-sm font-bold mb-0">Étudiant UAD synchronisé</p>
+                                        <p class="text-xs text-muted-foreground mb-0">Il y a 14 minutes • Site Global
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-3 align-items-start">
+                                    <div class="mt-1 p-2 bg-amber-100 rounded-lg"><i data-lucide="alert-circle"
+                                            class="text-amber-700" style="width: 14px;"></i></div>
+                                    <div>
+                                        <p class="text-sm font-bold mb-0">Alerte de Stock Faible</p>
+                                        <p class="text-xs text-muted-foreground mb-0">Il y a 1 heure • Site UAD</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                class="btn btn-outline-secondary w-100 mt-5 rounded-xl text-xs font-bold border-slate-200">Voir
+                                tout le journal</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../assets/js/data-service.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ds = window.DataService;
+
+            // Sécurité : Redirection si non connecté
+            const currentUser = ds.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Mise à jour des infos utilisateur et date
+            const yearEl = document.getElementById('year');
+            const nameEl = document.getElementById('userName');
+            const roleEl = document.getElementById('userRole');
+            const initialEl = document.getElementById('userInitial');
+
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+            if (nameEl) nameEl.textContent = currentUser.nom;
+            if (roleEl) roleEl.textContent = currentUser.role;
+            if (initialEl) {
+                const parts = currentUser.nom.split(' ');
+                initialEl.textContent = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0][0].toUpperCase();
+            }
+
+            const univ = localStorage.getItem('selectedUniv') || 'ALL';
+
+            // Sync le selecteur avec la valeur stockée
+            const univSelect = document.getElementById('universitySelector');
+            if (univSelect) {
+                univSelect.value = univ;
+                univSelect.addEventListener('change', function () {
+                    localStorage.setItem('selectedUniv', this.value);
+                    window.location.reload();
+                });
+            }
+
+            const titleEl = document.getElementById('dashTitle');
+            const descEl = document.getElementById('dashDesc');
+            const infoTextEl = document.getElementById('infoText');
+
+            async function updateDashboard() {
+                try {
+                    // Affichage temporaire de chargement ou valeurs par défaut
+                    document.getElementById('statEtudiants').textContent = '...';
+                    document.getElementById('statOuvrages').textContent = '...';
+
+                    const [students, ouvrages, loans] = await Promise.all([
+                        ds.getStudents(),
+                        ds.getBooks(),
+                        ds.getLoans()
+                    ]);
+
+                    // Calculs dynamiques globaux
+                    const etudiantsUGB = students.filter(s => s.universite === 'UGB').length;
+                    const etudiantsUAD = students.filter(s => s.universite === 'UAD').length;
+                    const ouvragesUGB = ouvrages.filter(o => o.site === 'UGB').length;
+                    const ouvragesUAD = ouvrages.filter(o => o.site === 'UAD').length;
+
+                    if (univ === 'ALL') {
+                        titleEl.textContent = "Vue Globale";
+                        descEl.textContent = "Analyse consolidée du réseau UGB & UAD";
+                        infoTextEl.textContent = "Une interface unifiée pour gérer le savoir partagé. Suivez les flux de prêts et optimisez le stock de vos bibliothèques en temps réel.";
+
+                        document.getElementById('statEtudiants').textContent = students.length;
+                        document.getElementById('statOuvrages').textContent = ouvrages.length;
+                        document.getElementById('statEmprunts').textContent = loans.filter(l => !l.date_retour).length;
+                    } else {
+                        titleEl.textContent = `Dashboard ${univ}`;
+                        descEl.textContent = `Gestion de la bibliothèque ${univ === 'UGB' ? 'Gaston Berger' : 'Alioune Diop'}`;
+                        infoTextEl.innerHTML = `Vous pilotez les opérations de l'université <strong>${univ}</strong>. Les flux d'emprunts sont synchronisés avec le site partenaire pour une mutualisation complète des ressources.`;
+
+                        const filteredEtudiants = students.filter(s => s.universite === univ).length;
+                        const filteredOuvrages = ouvrages.filter(o => o.site === univ).length;
+                        const filteredEmprunts = loans.filter(e => {
+                            const s = students.find(st => st.id === e.idEtud);
+                            return s && s.universite === univ && !e.date_retour;
+                        }).length;
+
+                        document.getElementById('statEtudiants').textContent = filteredEtudiants;
+                        document.getElementById('statOuvrages').textContent = filteredOuvrages;
+                        document.getElementById('statEmprunts').textContent = filteredEmprunts;
+                    }
+
+                    document.getElementById('distEtuUGB').textContent = etudiantsUGB;
+                    document.getElementById('distOuvUGB').textContent = ouvragesUGB;
+                    document.getElementById('distEtuUAD').textContent = etudiantsUAD;
+                    document.getElementById('distOuvUAD').textContent = ouvragesUAD;
+
+                    // Activité Récente simulation (Last 6)
+                    const recentList = document.getElementById('recentActivity');
+                    if (recentList) {
+                        const recentLoans = loans.slice(-6).reverse();
+                        if (recentLoans.length === 0) {
+                            recentList.innerHTML = '<div class="text-center py-4 text-muted text-xs">Aucune activité récente.</div>';
+                        } else {
+                            recentList.innerHTML = recentLoans.map(l => {
+                                const s = students.find(st => st.id === l.idEtud) || { nom: 'Inconnu' };
+                                const o = ouvrages.find(bk => bk.id === l.idOuv) || { titre: 'Ouvrage inconnu' };
+                                return `
+                                    <div class="d-flex align-items-center justify-content-between p-3 rounded-2xl bg-slate-50 border border-slate-100 mb-2">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="bg-indigo-100 p-2 rounded-lg text-indigo-600"><i data-lucide="${l.date_retour ? 'check-circle' : 'refresh-cw'}" style="width:16px"></i></div>
+                                            <div>
+                                                <p class="text-sm font-bold mb-0">${s.nom}</p>
+                                                <p class="text-[10px] text-slate-500 uppercase font-bold tracking-tighter">${o.titre}</p>
+                                            </div>
+                                        </div>
+                                        <div class="university-badge ${l.site === 'UGB' ? 'badge-ugb' : 'badge-uad'}" style="font-size: 9px;">${l.site}</div>
+                                    </div>
+                                `;
+                            }).join('');
+                            lucide.createIcons();
+                        }
+                    }
+                } catch (error) {
+                    console.error("Dashboard error:", error);
+                    alert("Impossible de charger les données du dashboard: " + error.message);
+                }
+            }
+
+            updateDashboard();
+        });
+    </script>
+</body>
+
+</html>

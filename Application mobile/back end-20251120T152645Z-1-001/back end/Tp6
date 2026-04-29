@@ -1,0 +1,158 @@
+// ============================================================================
+// FICHIER : lib/screens/home_screen.dart
+// ============================================================================
+//
+// Cet écran représente la page d’accueil principale de DakarConnect.
+//
+// Fonctionnalités pédagogiques clés :
+//   ✓ Affichage d’une liste dynamique d’incidents (ListView.builder)
+//   ✓ Utilisation d’un ConsumerWidget (lecture du provider d’authentification)
+//   ✓ Implémentation d’un bouton de déconnexion connecté à Firebase Auth
+//   ✓ Bouton flottant pour la création d’un nouveau signalement
+//   ✓ Navigation moderne avec GoRouter (context.go)
+//   ✓ Séparation logique : modèles, widgets, repository
+//
+// Ce fichier est parfait comme support de cours pour expliquer :
+//   • Comment structurer une page d’accueil,
+//   • Comment afficher une liste de données,
+//   • Comment réagir à l’état d’authentification,
+//   • Comment naviguer proprement dans une architecture Flutter + Riverpod + GoRouter.
+//
+// ============================================================================
+
+
+// ------------------ Importations nécessaires ------------------
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+// Import du modèle (Incident) et du widget personnalisé (IncidentCard)
+import '../models/incident_model.dart';
+import '../widgets/incident_card.dart';
+
+// Import du repository Firebase responsable de l’authentification
+import '../repositories/auth_repository.dart';
+
+
+// ============================================================================
+// 1. Données temporaires (dummy data)
+// ============================================================================
+//
+// Ces données servent uniquement pour tester l'interface.
+// Elles seront remplacées par Firestore dans une version avancée.
+//
+// Chaque élément est une instance du modèle Incident.
+//
+final dummyIncidents = [
+  Incident(
+    titre: 'Nid de poule dangereux',
+    description: 'Un grand trou sur la VDN en face de la station Shell.',
+    imageUrl: 'https://picsum.photos/seed/picsum/400/200',
+    date: DateTime.now().subtract(const Duration(days: 2)),
+    lieu: 'VDN, Dakar',
+  ),
+  Incident(
+    titre: 'Lampadaire en panne',
+    description: "L’éclairage public ne fonctionne plus dans toute la rue.",
+    imageUrl: 'https://picsum.photos/seed/picsum2/400/200',
+    date: DateTime.now().subtract(const Duration(hours: 12)),
+    lieu: 'Rue 10, Médina',
+  ),
+  Incident(
+    titre: 'Amassement d’ordures',
+    description: 'Les poubelles débordent depuis plusieurs jours.',
+    imageUrl: 'https://picsum.photos/seed/picsum3/400/200',
+    date: DateTime.now().subtract(const Duration(days: 5)),
+    lieu: 'Parcelles Assainies, Unité 15',
+  ),
+];
+
+
+// ============================================================================
+// 2. HomeScreen : écran principal
+// ============================================================================
+//
+// Ce widget est un ConsumerWidget → il peut lire des providers grâce à ref.
+// Il permet notamment :
+//   - de se déconnecter via authRepositoryProvider,
+//   - de naviguer avec GoRouter,
+//   - d’afficher la liste des incidents.
+//
+// ============================================================================
+class HomeScreen extends ConsumerWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+
+    return Scaffold(
+      // ----------------------------------------------------------------------
+      // APPBAR : barre supérieure avec bouton de déconnexion
+      // ----------------------------------------------------------------------
+      appBar: AppBar(
+        title: const Text('Signalements récents'),
+
+        // actions : zone à droite de l’AppBar
+        actions: [
+          // Bouton de déconnexion
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Se déconnecter',
+            onPressed: () async {
+              try {
+                // On demande au AuthRepository de déconnecter l'utilisateur
+                await ref.read(authRepositoryProvider).signOut();
+
+                // Une fois déconnecté, on redirige vers /login
+                if (context.mounted) {
+                  context.go('/login');
+                }
+
+              } catch (e) {
+                // En cas d’erreur, on l'affiche via un SnackBar
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Erreur de déconnexion : $e'),
+                    ),
+                  );
+                }
+              }
+            },
+          ),
+        ],
+      ),
+
+      // ----------------------------------------------------------------------
+      // BODY : affichage de la liste des incidents
+      // ----------------------------------------------------------------------
+      //
+      // ListView.builder est la manière la plus efficace d’afficher une liste
+      // car seuls les éléments visibles sont construits.
+      body: ListView.builder(
+        itemCount: dummyIncidents.length,
+        itemBuilder: (context, index) {
+          final incident = dummyIncidents[index];
+
+          // On délègue l’affichage à notre widget IncidentCard
+          return IncidentCard(incident: incident);
+        },
+      ),
+
+      // ----------------------------------------------------------------------
+      // FloatingActionButton (FAB)
+      // ----------------------------------------------------------------------
+      //
+      // Bouton flottant pour créer un nouveau signalement.
+      //
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          // Navigation vers la page de création d’un incident
+          context.go('/report');
+        },
+        tooltip: 'Créer un signalement',
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}

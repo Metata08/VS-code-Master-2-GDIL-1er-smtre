@@ -1,0 +1,8 @@
+App Name (imaginary): "HabIcon"
+Concept: A habit tracking and well-being app designed for all ages, featuring a purely visual interface with no text. Habits are represented by customizable icons that visually "fill up" to show progress. Numbers indicate counts, durations, or targets.
+Visual Prompt Summary:
+"Create stylized screenshots for a mobile app named 'HabIcon,' a text-free, icon-based habit tracker useful for both youth and adults.
+Home/Dashboard Screen: Display a clean layout with several large, distinct icons, each representing a different habit (e.g., water drop, open book, dumbbell, leaf). These icons are partially "filled" or animated to show progress. Small numbers indicate counts or streaks (e.g., '3/5', '7'). The overall mood is positive and easily understandable at a glance.
+Habit Customization Screen: Show a screen where users select and customize an icon for a new habit. Feature a gallery of diverse, universal icons. Demonstrate options to change icon color and visual progression method (e.g., gradual fill, growth, state change). Numbers are used for setting numerical goals (e.g., a slider for '30' minutes, a selector for '5' repetitions).
+Success/Celebration Screen: A dynamic screen that appears when a habit is fully accomplished. The corresponding icon is fully animated with joyful effects (stars, sparkles). A large central number shows a streak (e.g., '30' consecutive days). The interface is intuitive and rewarding.
+Styles: Minimalist, gamified, clear and universal flat/slightly skeuomorphic icons, customizable color palettes, fluid and engaging animations. The goal is visual gratification and comprehension without language barriers."

@@ -1,0 +1,8 @@
+\babel@toc {french}{}\relax 
+\beamer@sectionintoc {1}{Introduction : segmentation d'images}{3}{0}{1}
+\beamer@sectionintoc {2}{U-Net : architecture historique}{4}{0}{2}
+\beamer@sectionintoc {3}{Vision Transformers (ViT)}{8}{0}{3}
+\beamer@sectionintoc {4}{Comparaison et hybridation U-Net / ViT}{12}{0}{4}
+\beamer@sectionintoc {5}{Perspectives pour la recherche}{14}{0}{5}
+\beamer@sectionintoc {6}{Conclusion}{16}{0}{6}
+\beamer@sectionintoc {7}{Références}{17}{0}{7}

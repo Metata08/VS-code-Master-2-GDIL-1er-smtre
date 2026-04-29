@@ -1,0 +1,136 @@
+// ============================================================================
+// FICHIER : lib/models/incident.dart   (Modèle MySQL / PHP)
+// ============================================================================
+//
+// Ce fichier définit le **modèle de données Incident** tel qu’il circule
+// entre Flutter et votre backend PHP/MySQL.
+//
+// Pourquoi un modèle ?
+// ---------------------
+// Pour transformer un JSON “brut” reçu du backend en un objet propre,
+// typé, structuré et sécurisé.
+//
+// Ce fichier est un EXCELLENT support pédagogique pour expliquer :
+//
+//   ✓ l’importance des modèles dans une architecture propre,
+//   ✓ la validation et la normalisation de données venant du backend,
+//   ✓ la différence entre un constructeur simple et un factory constructor,
+//   ✓ comment éviter les crashs lorsque le backend renvoie des types inattendus,
+//   ✓ comment gérer les champs optionnels (nullable).
+//
+// ============================================================================
+
+/// La classe `Incident` représente un incident tel qu'il est manipulé
+/// dans l'application.  
+/// Elle sert de **modèle de données** (ou "Data Model") pour structurer
+/// les informations reçues depuis l’API PHP/MySQL.
+class Incident {
+
+  // --------------------------------------------------------------------------
+  // 1) DÉFINITION DES PROPRIÉTÉS
+  // --------------------------------------------------------------------------
+
+  /// Identifiant unique de l'incident (généralement fourni par MySQL).
+  /// Toujours un entier dans l’application → on convertit proprement.
+  final int id;
+
+  /// Titre court permettant d’identifier l’incident.
+  /// Exemple : "Décharge sauvage près de la plage".
+  final String titre;
+
+  /// Description détaillée. Peut contenir plusieurs phrases.
+  final String description;
+
+  /// Lieu exact ou approximatif où l’incident a été constaté.
+  final String lieu;
+
+  /// URL vers l’image (hébergée sur le serveur PHP ou ailleurs).
+  /// Si l'API renvoie une URL invalide → image par défaut.
+  final String imageUrl;
+
+  /// Identifiant de l’utilisateur ayant déclaré l’incident (optionnel).
+  /// Certains systèmes MySQL ne renvoient pas cette donnée → donc nullable.
+  final String? userId;
+
+  /// Date de création dans MySQL (optionnelle).
+  /// Peut être null si la base ne renvoie pas ce champ.
+  final DateTime? createdAt;
+
+
+  // --------------------------------------------------------------------------
+  // 2) CONSTRUCTEUR PRINCIPAL
+  // --------------------------------------------------------------------------
+  //
+  // Permet de créer un objet depuis du code Flutter, par exemple :
+  //
+  //    Incident(
+  //      id: 12,
+  //      titre: "Lampadaire cassé",
+  //      description: "...",
+  //      lieu: "Médina",
+  //      imageUrl: "...",
+  //    );
+  //
+  Incident({
+    required this.id,
+    required this.titre,
+    required this.description,
+    required this.lieu,
+    required this.imageUrl,
+    this.userId,
+    this.createdAt,
+  });
+
+  // --------------------------------------------------------------------------
+  // 3) FACTORY CONSTRUCTOR : fromJson()
+  // --------------------------------------------------------------------------
+  //
+  // Son rôle :
+  //   - Transformer un JSON (Map<String, dynamic>) venu du backend PHP/MySQL
+  //     en un objet Incident bien typé et propre.
+  //   - Protéger l'application contre des données mal formées.
+  //
+  // Pourquoi une "factory" ?
+  //   - Elle permet de retourner une **instance préparée, nettoyée, sécurisée**.
+  //   - Elle peut exécuter de la logique (ex : tryParse, normalisation).
+  //
+  factory Incident.fromJson(Map<String, dynamic> j) => Incident(
+
+    // ID : conversion robuste vers int
+    // Certains backends renvoient : 12, "12", "12.0" → on s’en protège.
+    id: int.tryParse('${j['id']}') ?? 0,
+
+    // TITRE : toujours transformé en String, même si la valeur d’origine
+    // est dynamique (ex : int, bool → toString())
+    titre: (j['titre'] ?? '').toString(),
+
+    // DESCRIPTION : même logique de normalisation
+    description: (j['description'] ?? '').toString(),
+
+    // LIEU : chaîne brute transformée en String
+    lieu: (j['lieu'] ?? '').toString(),
+
+    // IMAGE URL :
+    //   - Si l’URL commence par “http” → ok
+    //   - Sinon → image placeholder
+    imageUrl: (j['image_url'] ?? '').toString().startsWith('http')
+        ? (j['image_url'] ?? '').toString()
+        : 'https://via.placeholder.com/400x200.png?text=Image+Indisponible',
+
+    // USER ID (optionnel)
+    //   Converti en String si présent, sinon null.
+    userId: j['user_id']?.toString(),
+
+    // DATE DE CRÉATION (optionnelle)
+    //
+    // EXEMPLES de formats possibles venant du backend :
+    //   "2025-02-15 13:45:20"
+    //   "2025-02-15T13:45:20Z"
+    //   1708000123 (timestamp)
+    //
+    // On essaie une conversion. En cas d’échec → null.
+    createdAt: j['created_at'] != null
+        ? DateTime.tryParse(j['created_at'].toString())
+        : null,
+  );
+}

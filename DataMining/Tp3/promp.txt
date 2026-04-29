@@ -1,0 +1,5 @@
+fait moi un prompt k pour  creer une plateforme mettant en relation 3 acteurs (agriculteur , propritaire de materiels agricoles et le client ) :
+agriculteur doit trouver du materiels pour sa culture  ,des terre en location et pouvoir ecouler son recolte dans le  marche
+proprietaire de materiels : pouvoir louer ou vendre les materiels  et  etre plus visible dans la comminaute
+client : doit pouvoir des produit de l'agriculteur en gros ou rare hors saison et  de les acheter a des prix abordables, il doit aussi garder le contact avec ses fournisseurs
+k

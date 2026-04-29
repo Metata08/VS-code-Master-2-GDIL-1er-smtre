@@ -1,0 +1,358 @@
+% \documentclass[10pt,a4paper]{abstbook}
+\documentclass[10pt, a4paper, oldfontcommands]{memoir}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{array,booktabs}
+\usepackage{url}
+\usepackage{mlmodern}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel} % Adapté pour le français
+
+% --- Mise en page (Layout) ---
+% memoir permet de définir les marges très précisément
+\setlrmarginsandblock{3cm}{2.5cm}{*} % {Marge intérieure}{Marge extérieure}{ratio}
+\setulmarginsandblock{3cm}{3cm}{*}   % {Haut}{Bas}{ratio}
+\checkandfixthelayout                % Toujours appeler ceci après avoir changé le layout
+
+% --- Style des chapitres ---
+% Il existe de nombreux styles intégrés : demo, bianchi, bringhurst, chappell, etc.
+\chapterstyle{madsen} 
+
+% --- Style des pages (en-têtes et pieds de page) ---
+\makepagestyle{monstyle}
+\makeevenhead{monstyle}{\thepage}{}{\itshape\leftmark}
+\makeoddhead{monstyle}{\itshape\rightmark}{}{\thepage}
+\pagestyle{monstyle}
+
+
+\title{L'architecture globale du Vision Transformer : \\
+Analyse complète des fondements, de l'évolution \\ et de l'implémentation en vision par ordinateur}
+\author{Mouhamadou Gueye}
+\date{}
+
+\begin{document}
+\maketitle
+
+La conceptualisation et l'essor ultérieur du Vision Transformer (ViT) représentent une ère de transformation en vision par ordinateur, caractérisée par le démantèlement systématique de l'hégémonie de longue date des réseaux de neurones convolutifs (CNN). Pendant des décennies, l'évolution architecturale de la reconnaissance visuelle était liée aux biais inductifs de localité et d'équivariance à la translation, profondément intégrés dans l'opération de convolution. [1] L'introduction de l'architecture Transformer dans le domaine visuel – un cadre initialement conçu pour les nuances séquentielles du traitement du langage naturel – a offert une alternative radicale : le traitement des images comme une séquence de jetons discrets traités par un mécanisme d'auto-attention globale. [2, 3, 4] Ce changement a fait passer le domaine de l'extraction de caractéristiques conçues manuellement vers des modèles d'apprentissage généraux, pilotés par les données, qui passent à l'échelle avec une efficacité sans précédent lorsqu'ils sont alimentés par des ensembles de données massifs. [5, 6] En examinant la trajectoire historique, les subtilités mathématiques du bloc d'auto-attention, les recettes d'optimisation rigoureuses nécessaires à la stabilité et le paysage florissant des variantes architecturales, ce rapport fournit une compréhension exhaustive du rôle du Vision Transformer dans la définition de l'état actuel de l'intelligence artificielle.
+
+\section*{Trajectoire historique et changement de paradigme visuel}
+
+Le développement historique des architectures de vision peut être divisé en deux époques distinctes : l'ère de la domination convolutive et l'essor ultérieur du paradigme basé sur l'attention. Depuis la percée d'AlexNet en 2012, les CNN ont servi de fondement à des tâches allant de la classification à la prédiction dense. [1, 7] Ces modèles étaient très efficaces car ils utilisaient des noyaux localisés se déplaçant sur une image avec un pas défini, respectant intrinsèquement la disposition spatiale 2D des pixels et construisant des champs réceptifs plus grands uniquement par une profondeur accrue. [1] Ces propriétés – localité et équivariance à la translation – ont permis aux CNN d'exceller même avec des ensembles de données relativement petits en restreignant l'espace de recherche du modèle aux caractéristiques spatialement pertinentes. [1, 8, 9]
+
+Cependant, la limitation inhérente au paradigme CNN réside dans son « biais de texture » et l'expansion linéaire de son champ réceptif. [1, 10] Les couches convolutives sont naturellement concentrées sur les motifs locaux, classant souvent mal les objets si la forme globale est préservée mais que la texture est modifiée. [1, 11] De plus, pour qu'un CNN comprenne la relation entre des pixels éloignés, le signal doit se propager à travers de nombreuses couches, un processus à la fois coûteux en calcul et potentiellement lossy en termes de densité d'information. [10]
+
+Le point d'inflexion s'est produit en 2017 avec l'introduction du modèle Transformer dans l'article « Attention is All You Need », qui a révolutionné le traitement du langage naturel en remplaçant les couches récurrentes et convolutives par l'auto-attention. [4, 11] Le succès ultérieur de modèles comme BERT et GPT a démontré que des architectures avec des hypothèses minimales pouvaient apprendre des relations incroyablement complexes si elles étaient mises à l'échelle avec suffisamment de données et de calcul. [4] Dans le domaine visuel, les premières tentatives d'incorporation de ces idées étaient souvent hybrides, utilisant l'attention pour augmenter ou remplacer des composants convolutifs spécifiques tout en maintenant la structure hiérarchique globale. [4, 12, 13]
+
+Le véritable changement de paradigme est arrivé en octobre 2020 avec la publication de « An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale » par l'équipe Google Research Brain. [2, 14] Ce travail a démontré qu'un Transformer pur et simple pouvait être appliqué directement à des séquences de patches d'image, égalant ou surpassant les CNN de pointe lorsqu'il était pré-entraîné sur des ensembles de données suffisamment grands comme ImageNet-21k (14 millions d'images) ou le JFT-300M interne (300 millions d'images). [2, 5] Cette découverte suggérait que les biais inductifs des CNN, bien qu'utiles dans des scénarios de données contraintes, limitaient en fait les performances des modèles à la limite des données et du calcul. [2, 9]
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lp{3cm}p{3cm}p{3cm}}
+\toprule
+\textbf{Époque} & \textbf{Objectif architectural} & \textbf{Avantage clé} & \textbf{Contrainte principale} \\
+\midrule
+2012-2019 & Réseaux de neurones convolutifs (CNN) & Haute efficacité des données ; biais de localité & Biais de texture ; champ réceptif limité \\
+2017-2020 & CNN augmentés par attention / hybrides & Contexte global amélioré & Architectures complexes, non standard \\
+2020-Présent & Vision Transformers purs (ViT) & Attention globale ; haute évolutivité & Gourmand en données ; complexité quadratique \\
+2021-Présent & Variantes hiérarchiques / efficaces (Swin, MAE) & Optimisées pour les tâches denses et l'efficacité & Implémentation plus complexe que ViT \\
+\bottomrule
+\end{tabular}
+\caption{Évolution historique des architectures de vision.}
+\end{table}
+
+\section*{Définition conceptuelle : les images comme données séquentielles}
+
+L'innovation conceptuelle centrale du Vision Transformer est la reconceptualisation d'une image 2D comme une séquence 1D de « mots » visuels. [3, 8, 16] Dans le NLP traditionnel, le texte est tokenisé en mots ou sous-mots. Dans le cadre du ViT, une image est « patchifiée » en petits carrés de taille fixe, non chevauchants, qui sont ensuite traités comme des jetons. [2, 6, 16] Cela permet au modèle d'exploiter les mêmes mécanismes d'auto-attention qui se sont avérés si efficaces pour comprendre les dépendances entre les mots dans une phrase. [3, 4]
+
+Cette transformation représente un éloignement philosophique des hypothèses spatiales codées en dur vers une approche généralisée à faible biais. [1, 8, 17] En traitant chaque patch comme potentiellement lié à tous les autres, le Vision Transformer gagne un champ réceptif global instantané dès la première couche. [1] Ceci est fondamentalement différent d'un CNN, où un pixel dans le coin supérieur gauche n'interagit initialement qu'avec ses voisins immédiats. [1, 10] Le ViT suppose que le modèle lui-même est capable d'apprendre la structure 2D du monde par l'observation des données, plutôt que cette structure soit imposée par l'architecture du réseau. [1, 8, 9]
+
+\section*{Biais inductif et compromis échelle-données}
+
+Le compromis pour cette flexibilité est une réduction significative de l'efficacité des données. Les CNN possèdent de forts biais inductifs – des a priori sur la nature des données d'image – qui les aident à apprendre rapidement à partir de quelques milliers d'exemples. [1, 11] Parce que le ViT manque de ces biais, il doit « apprendre » le concept de localité spatiale à partir de zéro. [6, 18] Les preuves empiriques montrent que sur des ensembles de données plus petits comme CIFAR-10 ou ImageNet-1k, les ViT vanilles sont souvent moins performants que les ResNets de capacité similaire. [9, 11, 19] Cependant, à mesure que la taille de l'ensemble de données atteint des dizaines de millions, l'absence de biais restrictif devient une force, permettant au Transformer de capturer des corrélations complexes à longue portée que les CNN pourraient ignorer. [2, 5]
+
+\section*{Architecture détaillée : mécanique de la patchification et de l'attention}
+
+L'architecture du Vision Transformer est caractérisée par un pipeline simplifié qui convertit une grille de pixels en une représentation de caractéristiques de haute dimension. [3, 6, 20]
+
+\subsection*{Patchification et projection linéaire}
+
+Pour traiter une image d'entrée \(\mathbf{x} \in \mathbb{R}^{H \times W \times C}\), où \(H, W, C\) sont la hauteur, la largeur et le nombre de canaux, le ViT remodèle d'abord l'image en une séquence de patches 2D aplatis \(\mathbf{x}_p \in \mathbb{R}^{N \times (P^2 \cdot C)}\). [2, 9, 16] Ici, \(P\) est la résolution de chaque patch, et \(N = H W / P^2\) est le nombre résultant de patches, qui sert également de longueur de séquence d'entrée pour le Transformer. [2, 10, 16]
+
+Chaque patch aplati est ensuite projeté vers une dimension de vecteur latent constante \(D\) à l'aide d'une projection linéaire entraînable. [2, 6, 21] Cette couche de projection peut être implémentée comme une seule couche convolutive 2D avec une taille de noyau \(P\) et un pas \(P\), où les canaux de sortie sont égaux à \(D\). [21] La sortie de cette projection est appelée embeddings de patch. [6, 16]
+
+\subsection*{Le jeton de classification et les embeddings positionnels}
+
+Pour maintenir la cohérence avec l'utilisation du Transformer en classification de texte (comme le modèle BERT), un jeton (de classification) appris est ajouté en préfixe à la séquence d'embeddings de patch. [3, 6, 16] L'état de ce jeton à la sortie de l'encodeur Transformer (\(\mathbf{z}_L^0\)) sert de représentation agrégée de l'image entière, qui est ensuite utilisée par une tête de classification pour déterminer l'étiquette finale. [3, 6, 16]
+
+Parce que le mécanisme d'auto-attention du Transformer est intrinsèquement indépendant de l'ordre, il traite la séquence comme un « sac de patches ». [16] Pour préserver la relation spatiale entre les patches, des embeddings positionnels 1D sont ajoutés aux embeddings de patch. [2, 6, 16] Ces embeddings sont des vecteurs appris qui permettent au modèle de distinguer un patch en haut à gauche d'un patch en bas à droite. [2, 6] Fait intéressant, les chercheurs originaux ont expérimenté des embeddings positionnels 2D mais ont constaté que de simples embeddings 1D suffisaient, car le modèle était capable d'apprendre la structure de grille 2D de manière autonome pendant l'entraînement. [2, 18]
+
+\subsection*{Le bloc encodeur Transformer}
+
+Chaque bloc encodeur se compose de deux sous-couches principales :
+
+\begin{enumerate}
+    \item \textbf{Multi-Head Self-Attention (MSA)} : Cette couche permet à chaque jeton (patch) d'interagir avec tous les autres jetons de la séquence. En calculant une requête (\(Q\)), une clé (\(K\)) et une valeur (\(V\)) pour chaque jeton via des matrices apprises, le modèle calcule une somme pondérée des valeurs basée sur la similarité entre requêtes et clés. [4, 16, 22] L'attention multi-têtes divise ce processus en têtes parallèles, permettant au modèle de capturer simultanément différents types de relations (couleur, texture, forme) à travers l'image. [4, 6, 16]
+    \item \textbf{Bloc MLP} : Le MLP est composé de deux couches linéaires avec une fonction d'activation non linéaire, généralement l'unité linéaire d'erreur gaussienne (GELU). [6, 16, 23] Ce bloc est appliqué à chaque jeton indépendamment et de manière identique, servant à transformer les caractéristiques d'attention agrégées dans un espace de dimension supérieure pour une représentation plus riche. [6, 16]
+    \item \textbf{Normalisation et connexions résiduelles} : La normalisation de couche (LayerNorm) est appliquée avant chaque sous-couche, et des connexions résiduelles (skip) sont appliquées après chaque sous-couche. [6, 16] Ces choix structurels sont critiques pour maintenir des gradients stables et permettre l'entraînement de réseaux très profonds. [6, 16]
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Composant} & \textbf{Configuration standard (ViT-Base)} \\
+\midrule
+Taille de patch (\(P\)) & \(16 \times 16\) \\
+Dimension cachée (\(D\)) & 768 \\
+Nombre de couches (\(L\)) & 12 \\
+Têtes d'attention & 12 \\
+Taille MLP & 3072 \\
+\bottomrule
+\end{tabular}
+\caption{Configuration typique du modèle ViT-Base.}
+\end{table}
+
+\section*{Implémentation : optimisation, recettes et matériel}
+
+Entraîner avec succès un Vision Transformer nécessite une approche méticuleuse de l'optimisation et de la régularisation, car ces modèles sont significativement plus sensibles aux hyperparamètres que leurs homologues convolutifs. [6, 9, 17]
+
+\subsection*{Régimes d'optimisation et régularisation}
+
+L'optimiseur standard pour ViT est AdamW, qui découple la décroissance du poids de la mise à jour du gradient, un choix qui s'est avéré essentiel pour la stabilité des architectures Transformer. [26, 27] L'entraînement implique généralement une période de warmup linéaire (souvent 10 000 pas) pour empêcher l'explosion des gradients pendant les phases initiales lorsque les embeddings positionnels et les projections sont encore très aléatoires. [24, 26, 27]
+
+Les techniques de régularisation sont vitales pour atténuer la tendance du Transformer au surapprentissage sur des ensembles de données plus petits qu'ImageNet-21k. [5, 6] Les stratégies courantes incluent :
+
+\begin{itemize}
+    \item \textbf{Dropout} : Appliqué dans les couches MLP et les têtes d'attention pour empêcher la co-adaptation des neurones. [16, 23, 26]
+    \item \textbf{Label Smoothing} : Réduit la confiance excessive du modèle dans ses prédictions, favorisant la généralisation. [26]
+    \item \textbf{Augmentation de données} : Des techniques comme le recadrage aléatoire, le jittering de couleur, et des politiques plus agressives comme RandAugment ou Mixup sont souvent nécessaires pour compenser le manque de biais inductif. [19, 26, 27]
+\end{itemize}
+
+\subsection*{Le paysage de perte et la minimisation consciente de la netteté (SAM)}
+
+Des recherches avancées sur l'« entraînabilité » des Vision Transformers ont révélé qu'ils tendent à converger vers des minima locaux extrêmement pointus dans le paysage de perte. [9, 17] Ceci est mis en évidence par la matrice hessienne des modèles convergés, où les plus grandes courbures principales sont presque d'un ordre de grandeur plus grandes que celles des ResNets. [9] Les minima pointus sont généralement associés à une mauvaise généralisation car de petites perturbations dans l'entrée ou les poids du modèle peuvent entraîner de fortes augmentations de la perte. [9]
+
+Pour contrer cela, le minimiseur conscient de la netteté (SAM) est fréquemment utilisé. SAM ne cherche pas seulement un point avec une perte faible, mais une région où la perte est constamment faible, cherchant ainsi des minima « plats ». [9, 17] Bien que SAM nécessite deux passes avant-arrière par mise à jour – doublant le coût de calcul – il a été démontré qu'il améliore la précision des ViT de plusieurs points de pourcentage, les rendant compétitifs avec les ResNets même sans pré-entraînement massif. [9, 17]
+
+\subsection*{Considérations matérielles et d'efficacité}
+
+L'architecture de ViT est hautement parallélisable, ce qui lui permet de tirer parti du matériel GPU et TPU moderne plus efficacement que la nature séquentielle de certaines architectures plus anciennes. [4, 6] Pendant le pré-entraînement, de grandes tailles de lots (par exemple 4096) sont souvent utilisées pour maximiser le débit. [24]
+
+Pour le déploiement en périphérie, comme sur un Raspberry Pi 4, les modèles sont souvent soumis à une quantification 8 bits et à un élagage structuré. [26] Ces optimisations conscientes du matériel peuvent réduire l'empreinte mémoire et la latence suffisamment pour des applications médicales en temps réel, comme la classification de la rétinopathie diabétique à partir d'images du fond d'œil, où un ViT peut atteindre une précision de \(99\%\) tout en maintenant l'efficacité. [26]
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcc}
+\toprule
+\textbf{Hyperparamètre} & \textbf{Optimal (ViT médical)} & \textbf{Typique (grande échelle)} \\
+\midrule
+Taux d'apprentissage & 5e-4 (haut) / 1e-5 (base) & 1e-3 \\
+Décroissance du poids & 0,01 & 0,05 - 0,1 \\
+Taux de dropout & 0,1 & 0,0 - 0,1 \\
+Taille de lot & 32 & 512 - 4096 \\
+Époques & 200 & 7 - 14 (pré-entraînement JFT) \\
+Planificateur & Annealing cosinus & Décroissance linéaire \\
+\bottomrule
+\end{tabular}
+\caption{Hyperparamètres courants pour l'entraînement de ViT.}
+\end{table}
+
+\section*{Exemples d'applications et résultats expérimentaux}
+
+Le Vision Transformer a démontré des performances de pointe sur un large éventail de benchmarks visuels, en particulier lorsque l'échelle des données est suffisante. [2, 5]
+
+\subsection*{Benchmarks de classification d'images}
+
+Dans les évaluations originales, le modèle ViT-H/14 pré-entraîné sur l'ensemble de données JFT-300M a atteint une précision top-1 de \(88,55\%\) sur ImageNet, \(90,72\%\) sur ImageNet-Real et \(94,55\%\) sur CIFAR-100. [2, 5, 29] Crucialement, même le plus petit modèle ViT-L/16 a surpassé le massif BiT-L (ResNet152x4) tout en nécessitant significativement moins de calcul pour l'entraînement. [5, 28]
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Modèle} & \textbf{Pré-entraînement} & \textbf{ImageNet Top-1} & \textbf{Calcul (TPUv3-core-days)} \\
+\midrule
+ViT-B/16 & JFT-300M & 84,15\% & 0,13k \\
+ViT-L/16 & JFT-300M & 87,12\% & 0,6k \\
+ViT-H/14 & JFT-300M & 88,55\% & 2,5k \\
+BiT-L (ResNet) & JFT-300M & 87,54\% & 9,9k \\
+Noisy Student & JFT-300M & 88,40\% & 12,3k \\
+\bottomrule
+\end{tabular}
+\caption{Performances de classification sur ImageNet.}
+\end{table}
+
+\subsection*{Prédiction dense : détection et segmentation}
+
+\begin{itemize}
+    \item \textbf{Détection d'objets} : Le DEtection TRansformer (DETR) utilise un encodeur-décodeur Transformer pour prédire les boîtes englobantes comme un ensemble, éliminant le besoin d'ancres et de suppression non maximale. [31, 32] Bien qu'il ait initialement eu du mal avec les petits objets, des itérations ultérieures ont tiré parti des backbones ViT pour atteindre des résultats de pointe sur l'ensemble de données COCO. [30, 32, 33]
+    \item \textbf{Segmentation sémantique} : Le SEGmentation TRansformer (SETR) traite la segmentation comme un problème séquence-à-séquence. [10, 34] En utilisant un encodeur ViT pour maintenir un champ réceptif global à chaque couche, il évite les limitations des champs réceptifs décroissants dans les encodeurs FCN standard. [10, 34] SegFormer a encore affiné cela en introduisant un encodeur hiérarchique et un décodeur MLP léger, atteignant \(51,8\%\) mIoU sur l'ensemble de données ADE20K tout en étant quatre fois plus petit que SETR. [35]
+\end{itemize}
+
+\subsection*{Benchmarks de production et contraintes du monde réel}
+
+Dans un benchmark de type production sur l'ensemble de validation ImageNet (50 000 images), ResNet-50 et ViT-Base ont montré des précisions presque identiques \((80,4\%\) contre \(80,3\%)\). [11] Cependant, ViT a démontré une inférence \(26\%\) plus rapide par image et un débit de lot \(20\%\) plus élevé. [11] Cela suggère que pour les équipes d'ingénierie, le choix entre CNN et ViT peut dépendre davantage des contraintes de déploiement (mémoire vs vitesse) et de la disponibilité de poids pré-entraînés que de la précision brute seule. [11]
+
+\section*{Évolution et variantes du Vision Transformer}
+
+La diversification rapide de l'architecture ViT a corrigé ses faiblesses initiales, créant un riche écosystème de modèles adaptés à différents cas d'utilisation. [3, 36]
+
+\subsection*{Efficacité et hiérarchie : Swin et PVT}
+
+L'une des principales critiques du ViT original était sa complexité quadratique par rapport à la résolution de l'image. [1, 21] Le Swin Transformer (Shifted Window Transformer) a résolu ce problème en calculant l'auto-attention dans des fenêtres locales non chevauchantes, réduisant la complexité de quadratique à linéaire. [1, 37] En décalant ces fenêtres dans les couches consécutives et en employant une structure hiérarchique, Swin réintroduit la localité et les propriétés multi-échelles des CNN tout en conservant la puissance de l'attention. [1, 8, 37] De même, le Pyramid Vision Transformer (PVT) utilise une approche multi-étapes pour générer des cartes de caractéristiques haute résolution, le rendant plus efficace pour les tâches denses comme la détection. [30, 36, 37]
+
+\subsection*{Apprentissage auto-supervisé : MAE et DINO}
+
+L'émergence des Masked Autoencoders (MAE) a fourni une percée dans la façon dont les Transformers apprennent les caractéristiques visuelles sans données étiquetées. [3] En masquant une grande majorité de l'image \((75\%)\) et en entraînant le réseau à reconstruire les patches manquants, MAE permet aux modèles d'apprendre une compréhension profonde de la structure spatiale et des parties d'objets. [3, 36] Une autre approche prominente, DINO, utilise l'auto-distillation sans étiquettes, résultant en des caractéristiques qui contiennent naturellement des informations sur les limites des objets, le rendant très efficace pour la segmentation non supervisée. [36, 38, 39]
+
+\subsection*{Architectures spécialisées et hybrides}
+
+\begin{itemize}
+    \item \textbf{DeiT} (Data-efficient Image Transformer) : Utilise la distillation de connaissances d'un CNN vers le ViT, permettant au Transformer de bien performer sur des ensembles de données plus petits comme ImageNet-1k. [15, 36]
+    \item \textbf{TimeSformer} : Adapte ViT pour la vidéo en utilisant une auto-attention factorisée, alternant entre attention temporelle (entre les trames) et spatiale (dans une trame). [3]
+    \item \textbf{LeViT} : Un hybride léger qui utilise des couches convolutives dans ses premières étapes pour réduire rapidement la résolution de l'image, le rendant adapté à l'inférence à haute vitesse sur des appareils mobiles. [30, 36]
+    \item \textbf{ViT-VQGAN} : Intègre ViT avec des réseaux antagonistes génératifs pour permettre la génération d'images autorégressive de style GPT. [3]
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Type de modèle} & \textbf{Exemple} & \textbf{Innovation clé} \\
+\midrule
+Hiérarchique & Swin Transformer & Fenêtres décalées ; complexité linéaire \\
+Auto-supervisé & MAE / DINO & Masquage de patches / auto-distillation \\
+Léger & LeViT / MobileViT & Étapes hybrides CNN-Transformer \\
+\bottomrule
+\end{tabular}
+\caption{Variantes notables du Vision Transformer.}
+\end{table}
+
+\section*{Frontières multimodales : CLIP et l'avenir des VLA}
+
+Le Vision Transformer a servi de pont critique permettant l'explosion actuelle de l'IA multimodale, où les modèles doivent comprendre la relation entre les images et le texte. [40, 41]
+
+\subsection*{CLIP et apprentissage zero-shot}
+
+Le modèle CLIP (Contrastive Language-Image Pre-training) utilise une architecture à deux encodeurs : un ViT pour les images et un Transformer standard pour le texte. [42] En s'entraînant sur 400 millions de paires image-texte avec un objectif contrastif, CLIP apprend à projeter les deux modalités dans un espace d'embedding partagé. [42, 43] Cela permet au modèle d'effectuer une classification « zero-shot » – identifier des objets dans des images en fournissant simplement au modèle un prompt textuel – sans aucun entraînement spécifique sur ces étiquettes. [42] CLIP est devenu un modèle fondation pour des tâches en aval allant de la recherche d'images aux backbones d'IA générative. [30, 42]
+
+\subsection*{Modèles vision-langage (VLM) et action (VLA)}
+
+S'appuyant sur CLIP, des modèles comme Flamingo et PaLI ont intégré des encodeurs ViT figés dans de grands modèles de langage (LLM). [41, 44] Cela permet au LLM de « voir » et de raisonner sur le contenu visuel comme s'il s'agissait d'une séquence de jetons de texte. [44] La pointe actuelle est le modèle Vision-Language-Action (VLA), qui étend cela à la robotique. [40, 45] Ces modèles perçoivent le monde à travers un ViT, comprennent les instructions via un LLM et produisent une « chaîne de jetons d'action » représentant les commandes motrices pour un robot. [40, 45] Cette approche unifiée permet des agents robotiques polyvalents capables de naviguer et de manipuler des objets en fonction d'instructions en langage naturel. [40, 45]
+
+\section*{Interprétabilité et perspectives qualitatives}
+
+Un avantage distinct de l'architecture Vision Transformer est son interprétabilité relative grâce aux cartes d'attention. [7, 22, 38]
+
+\subsection*{Visualisation de l'attention}
+
+En visualisant les poids d'auto-attention du jeton [CLS], on peut voir précisément quelles régions de l'image le modèle « regarde » lorsqu'il prend une décision de classification. [38, 39] La recherche indique que les têtes d'attention de ViT correspondent souvent à des objets ou parties sémantiquement significatifs. [38, 39] De plus, le flux d'attention à travers les couches montre une progression de la capture de caractéristiques locales dans les premiers blocs à l'intégration sémantique globale dans les derniers blocs. [16, 18, 22]
+
+\subsection*{Robustesse et alignement cognitif}
+
+Les ViT se sont avérés plus résilients aux perturbations adverses, au bruit et aux corruptions d'image courantes que les CNN. [14, 17, 30] Cette robustesse est attribuée à leur contexte global – une partie occultée d'un objet peut souvent être compensée par la compréhension par le modèle de la structure globale de l'objet. [8, 30] De plus, les ViT s'alignent plus étroitement avec le « biais de forme » humain comparé au « biais de texture » des CNN, suggérant que l'architecture Transformer apprend des représentations plus fondamentalement similaires à la vision biologique humaine. [1, 11]
+
+\section*{Conclusion}
+
+L'architecture du Vision Transformer représente plus qu'une simple adaptation réussie d'un modèle NLP ; c'est une refondation fondamentale de la façon dont les machines devraient percevoir le monde visuel. En éliminant les hypothèses codées en dur des convolutions et en adoptant un mécanisme d'auto-attention générale basée sur les patches, le ViT a débloqué de nouveaux niveaux de performance et d'évolutivité en vision par ordinateur. Bien qu'il nécessite des données substantielles et une optimisation minutieuse pour atteindre son plein potentiel, sa capacité à capturer le contexte global, son adéquation naturelle pour les tâches multimodales et ses performances supérieures aux limites du calcul en ont fait le standard de facto pour la prochaine génération d'intelligence artificielle. Des écrans de diagnostic des cliniques médicales aux contrôleurs moteurs des robots autonomes, le Vision Transformer est passé d'une curiosité expérimentale à un pilier essentiel de l'intelligence visuelle moderne.
+
+\begin{thebibliography}{99}
+
+\bibitem{1} The Evolution of Vision Architectures: From CNNs to Vision ..., \url{https://medium.com/@faheemgurkani/the-evolution-of-vision-architectures-from-cnns-to-vision-transformers-and-swin-transformers-86e851952eae}
+
+\bibitem{2} AN IMAGE IS WORTH 16X16 WORDS: TRANSFORMERS FOR IMAGE RECOGNITION AT SCALE - MRI Questions, \url{https://www.mriquestions.com/uploads/3/4/5/7/34572113/transformers_1909_an_image_is_worth_16x16_words.pdf}
+
+\bibitem{3} Vision transformer - Wikipedia, \url{https://en.wikipedia.org/wiki/Vision_transformer}
+
+\bibitem{4} Vision Transformers (ViT) Explained: Are They Better Than CNNs? | Towards Data Science, \url{https://towardsdatascience.com/vision-transformers-vit-explained-are-they-better-than-cnns/}
+
+\bibitem{5} ViT: Transformers began to conquer the computer vision field | by Dong-Keon Kim | Medium, \url{https://medium.com/@kdk199604/vit-transformers-began-to-conquer-the-computer-vision-field-777f3602136e}
+
+\bibitem{6} Vision Transformer (ViT) Architecture - GeeksforGeeks, \url{https://www.geeksforgeeks.org/deep-learning/vision-transformer-vit-architecture/}
+
+\bibitem{7} Vision Transformer Model: Architecture, development and applications, \url{https://www.leewayhertz.com/vision-transformer-model/}
+
+\bibitem{8} Vision Transformer vs. Swin Transformer: A Conceptual Comparison - HIYA CHATTERJEE, \url{https://hiya31.medium.com/vision-transformer-vs-swin-transformer-a-conceptual-comparison-6502d9b949f2}
+
+\bibitem{9} WHEN VISION TRANSFORMERS OUTPERFORM ... - OpenReview, \url{https://openreview.net/pdf?id=LtkCmgGOeLt}
+
+\bibitem{10} Rethinking Semantic Segmentation from a Sequence-to-Sequence Perspective with Transformers - DLMA: Deep Learning for Medical Applications - BayernCollab, \url{https://collab.dvb.bayern/spaces/TUMdIma/pages/73379951/Rethinking-Semantic+Segmentation+from+a+Sequence-to-Sequence+Perspective+with+Transformers}
+
+\bibitem{11} I Benchmarked ResNet vs ViT on 50K Images. They're Nearly Identical, \url{https://genmind.ch/posts/ResNet-vs-ViT-Benchmark-Reality-Check/}
+
+\bibitem{12} An Image is Worth 16x16 Words: Transformers for Image ..., \url{https://research.google/pubs/an-image-is-worth-16x16-words-transformers-for-image-recognition-at-scale/}
+
+\bibitem{13} Vision Transformers for Image Classification: A Comparative Survey - MDPI, \url{https://www.mdpi.com/2227-7080/13/1/32}
+
+\bibitem{14} An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale - Semantic Scholar, \url{https://www.semanticscholar.org/paper/An-Image-is-Worth-16x16-Words%3A-Transformers-for-at-Dosovitskiy-Beyer/268d347e8a55b5eb82fb5e7d2f800e33c75ab18a15}
+
+\bibitem{15} Deep Learning for Oral Health: Benchmarking ViT, DeiT, BEIT, ConvNeXt, and Swin Transformer - arXiv, \url{https://arxiv.org/html/2509.23100v1}
+
+\bibitem{16} Building Vision Transformers (ViT) from Scratch | by Maninder Singh - Medium, \url{https://medium.com/@manindersingh120996/building-vision-transformers-vit-from-scratch-1f46a36ed44b}
+
+\bibitem{17} when vision transformers outperform resnets without pre-training or strong data augmentations - arXiv, \url{https://arxiv.org/pdf/2106.01548}
+
+\bibitem{18} An Explanation of the Vision Transformer (ViT) Paper | by Zaynab Awofeso - Medium, \url{https://medium.com/codex/an-explanation-of-the-vision-transformer-vit-paper-8cdd399741a}
+
+\bibitem{19} Why ViT Struggles on Small Datasets: A 4-Stage Experiment on CIFAR-10 - Medium, \url{https://medium.com/@divyanshu1331/why-vit-struggles-on-small-datasets-a-4-stage-experiment-on-cifar-10-7634ab2ae94c}
+
+\bibitem{20} Vision Transformer: A Comprehensive Guide for 2025 - Shadecoder, \url{https://www.shadecoder.com/topics/vision-transformer-a-comprehensive-guide-for-2025}
+
+\bibitem{21} [D] Paper Explained - An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (Full Video Analysis): r/MachineLearning - Reddit, \url{https://www.reddit.com/r/MachineLearning/comments/4xmht/d_paper_explained_an_image_is_worth_16x16_words/}
+
+\bibitem{22} How Does Attention Work in Vision Transformers? A Visual Analytics Attempt - PMC - NIH, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC10290521/}
+
+\bibitem{23} Vision Transformer in Computer Vision - GeeksforGeeks, \url{https://www.geeksforgeeks.org/computer-vision/vision-transformer-in-computer-vision/}
+
+\bibitem{24} google-research/vision\_transformer - GitHub - GitHub, \url{https://github.com/google-research/vision_transformer}
+
+\bibitem{25} Advancing Brain Tumor Classification through Fine-Tuned Vision Transformers: A Comparative Study of Pre-Trained Models - PMC, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC10535333/}
+
+\bibitem{26} Task optimized vision transformer for diabetic retinopathy detection and classification in resource constrained early diagnosis settings - PMC, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC12594895/}
+
+\bibitem{27} A Hyperparameters, \url{https://proceedings.neurips.cc/paper_files/paper/2021/file/4cc05b35c2f937c5bd9e7d41d3686fff-Supplemental.pdf}
+
+\bibitem{28} Review: Vision Transformer (ViT). An Image is Worth 16x16 Words... | by Sik-Ho Tsang, \url{https://sh-tsang.medium.com/review-vision-transformer-vit-406568603de0}
+
+\bibitem{29} Vision Transformer (ViT) Encoder - Emergent Mind, \url{https://www.emergentmind.com/topics/vision-transformer-vit-encoder}
+
+\bibitem{30} Hands-on Evaluation of Visual Transformers for Object Recognition and Detection, \url{https://arxiv.org/html/2512.09579v1}
+
+\bibitem{31} Object Detection with Transformers: A Review - PMC, \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC12526829/}
+
+\bibitem{32} What is this Vision Transformers? DINO, CLIP,SAM,DETR | by siromer - Medium, \url{https://medium.com/@siromermer/what-is-this-vision-transformers-dino-clip-sam-detr-dff345e8873e}
+
+\bibitem{33} A Review of Detection Transformer: From Basic Architecture to Advanced Developments and Visual Perception Applications - MDPI, \url{https://www.mdpi.com/1424-8220/25/13/3952}
+
+\bibitem{34} [PDF] SegViT: Semantic Segmentation with Plain Vision Transformers, \url{https://www.semanticscholar.org/paper/e92a62da0ab6b9769f84dd9ea195debd3254243b}
+
+\bibitem{35} SegFormer: Simple and Efficient Design for Semantic Segmentation with Transformers - NeurIPS, \url{https://proceedings.neurips.cc/paper_files/paper/2021/file/64f1f27bf1b4ec22924fd0acb550c235-Paper.pdf}
+
+\bibitem{36} A Beginner's Guide to Vision Transformers: From Simple to Advanced | by Kavinda Uthuska Waduge | Medium, \url{https://medium.com/@ku.waduge/a-beginners-guide-to-vision-transformers-from-simple-to-advanced-3dcaf8559a71}
+
+\bibitem{37} Different-Size Windows Swin Transformer for Image Classification and Object Detection - SciTePress, \url{https://www.scitepress.org/PublishedPapers/2023/116758/116758.pdf}
+
+\bibitem{38} Prompt-CAM: Making Vision Transformers Interpretable for Fine-Grained Analysis, \url{https://cvpr.thecvf.com/virtual/2025/poster/33856}
+
+\bibitem{39} Dynamic Accumulated Attention Map for Interpreting Evolution of Decision-Making in Vision Transformer - arXiv, \url{https://arxiv.org/html/2503.14640v1}
+
+\bibitem{40} Vision-Language-Action Models: Concepts, Progress, Applications and Challenges - arXiv.org, \url{https://arxiv.org/html/2505.04769v1}
+
+\bibitem{41} LLaVA-MORE: A Comparative Study of LLMs and Visual Backbones for Enhanced Visual Instruction Tuning - arXiv, \url{https://arxiv.org/html/2503.15621v1}
+
+\bibitem{42} OpenAI CLIP Model Explained: An Engineer's Guide - Lightly, \url{https://www.lightly.ai/blog/clip-openai}
+
+\bibitem{43} Fine-Tune ViT for Image Classification with Transformers, \url{https://huggingface.co/blog/fine-tune-vit}
+
+\bibitem{44} Flamingo: a Visual Language Model for Few-Shot Learning - NeurIPS, \url{https://proceedings.neurips.cc/paper_files/paper/2022/file/960a172bc7fbf0177ccccbb411a7d800-Paper-Conference.pdf}
+
+\bibitem{45} A Survey on Vision-Language-Action Models: An Action Tokenization Perspective - arXiv.org, \url{https://arxiv.org/html/2507.01925v1}
+
+\end{thebibliography}
+
+\end{document}

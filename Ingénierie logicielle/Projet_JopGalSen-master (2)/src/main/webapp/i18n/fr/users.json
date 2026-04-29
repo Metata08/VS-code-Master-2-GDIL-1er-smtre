@@ -1,0 +1,32 @@
+{
+  "jobCalsenApp": {
+    "users": {
+      "home": {
+        "title": "Users",
+        "refreshListLabel": "Actualiser la liste",
+        "createLabel": "Créer un nouveau Users",
+        "createOrEditLabel": "Créer ou éditer un Users",
+        "notFound": "Aucun Users trouvé"
+      },
+      "created": "Un nouveau Users a été créé avec l'identifiant {{ param }}",
+      "updated": "Le Users avec l'identifiant {{ param }} a été mis à jour",
+      "deleted": "Le Users avec l'identifiant {{ param }} a été supprimé",
+      "delete": {
+        "question": "Êtes-vous certain de vouloir supprimer le Users {{ id }} ?"
+      },
+      "detail": {
+        "title": "Users"
+      },
+      "id": "ID",
+      "email": "Email",
+      "password": "Password",
+      "name": "Name",
+      "role": "Role",
+      "telephone": "Telephone",
+      "entreprise": "Entreprise",
+      "Candidate": "Candidate",
+      "recruteur": "Recruteur",
+      "notifications": "Notifications"
+    }
+  }
+}

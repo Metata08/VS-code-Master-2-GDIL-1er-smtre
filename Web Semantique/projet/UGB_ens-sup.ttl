@@ -1,0 +1,130 @@
+@prefix : <http://www.ugb.sn/ressources/ens-sup#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@base <http://www.ugb.sn/ressources/ens-sup> .
+
+##################################################
+#    INSTANCES (DONNÉES UGB) - Scenario UFR SAT
+##################################################
+
+# 1. Structure Universitaire (4 individus) 
+
+:UGB_SaintLouis rdf:type :Universite, owl:NamedIndividual ;
+    rdfs:label "Université Gaston Berger de Saint-Louis"@fr .
+
+:UFR_SAT rdf:type :Faculte, owl:NamedIndividual ;
+    rdfs:label "UFR Sciences Appliquées et Technologie"@fr ;
+    :appartientA :UGB_SaintLouis .
+
+:Dept_Informatique rdf:type :Departement, owl:NamedIndividual ;
+    rdfs:label "Section Informatique"@fr ;
+    :appartientA :UFR_SAT .
+
+:ED_STI rdf:type :EcoleDoctorale, owl:NamedIndividual ;
+    rdfs:label "École Doctorale Sciences et Technologies"@fr .
+
+#  2. Recherche (Labo & Projets) (3 individus) 
+
+:Labo_LANI rdf:type :Laboratoire, owl:NamedIndividual ;
+    rdfs:label "LANI (Laboratoire d'Analyse Numérique et d'Informatique)"@fr .
+
+:Projet_IA_Agriculture rdf:type :ProjetRecherche, owl:NamedIndividual ;
+    rdfs:label "Projet IA pour l'agriculture sénégalaise"@fr .
+
+:Publi_Semantique_2025 rdf:type :Publication, owl:NamedIndividual ;
+    rdfs:label "Ontologies for Education in Senegal"@en .
+
+#  3. Formations (3 individus) 
+
+:Licence_Info rdf:type :Licence, owl:NamedIndividual ;
+    rdfs:label "Licence Informatique"@fr ;
+    :offertPar :UFR_SAT ;
+    :contientUE :UE_Algo, :UE_BaseDeDonnees .
+
+:Master_GDIL rdf:type :Master, owl:NamedIndividual ;
+    rdfs:label "Master 2 Gestion de Données et Ingénierie Logicielle"@fr ;
+    :offertPar :UFR_SAT ;
+    :contientUE :UE_WebSemantique .
+
+:Doctorat_Info rdf:type :Doctorat, owl:NamedIndividual ;
+    rdfs:label "Doctorat en Informatique"@fr ;
+    :dependDe :ED_STI .
+
+#  4. Unités d'Enseignement (UE) (3 individus) 
+
+:UE_WebSemantique rdf:type :UniteEnseignement, owl:NamedIndividual ;
+    rdfs:label "Web Sémantique et Ontologies"@fr ;
+    :estEnseigneePar :Prof_Gueye .
+
+:UE_Algo rdf:type :UniteEnseignement, owl:NamedIndividual ;
+    rdfs:label "Algorithmique et Structures de données"@fr ;
+    :estEnseigneePar :Mme_Faye .
+
+:UE_BaseDeDonnees rdf:type :UniteEnseignement, owl:NamedIndividual ;
+    rdfs:label "Bases de Données Avancées"@fr ;
+    :estEnseigneePar :Prof_Gueye .
+
+#  5. Personnel Enseignant (3 individus) 
+
+# Enseignant-Chercheur (Doit être membre d'un labo pour valider l'OWL)
+:Prof_Gueye rdf:type :EnseignantChercheur, owl:NamedIndividual ;
+    foaf:firstName "Alioune" ;
+    foaf:familyName "Gueye" ;
+    :enseigne :UE_WebSemantique, :UE_BaseDeDonnees ;
+    :membreDe :Labo_LANI ;
+    :participeA :Projet_IA_Agriculture ;
+    :publie :Publi_Semantique_2026 .
+
+# Enseignant simple
+:Mme_Faye rdf:type :Enseignant, owl:NamedIndividual ;
+    foaf:firstName "Fatou" ;
+    foaf:familyName "Faye" ;
+    :enseigne :UE_Algo .
+
+:Dr_Sow rdf:type :EnseignantChercheur, owl:NamedIndividual ;
+    foaf:firstName "Ousmane" ;
+    foaf:familyName "Sow" ;
+    :membreDe :Labo_LANI .
+
+#  6. Étudiants (5 individus) 
+
+# Étudiant en Master
+:Etu_Diallo rdf:type :Etudiant, owl:NamedIndividual ;
+    :matricule "P25001" ;
+    foaf:firstName "Moussa" ;
+    foaf:familyName "Diallo" ;
+    :inscritDans :Master_GDIL .
+
+# Étudiante en Master (Camarade de classe)
+:Etu_Ndiaye rdf:type :Etudiant, owl:NamedIndividual ;
+    :matricule "P25002" ;
+    foaf:firstName "Aminata" ;
+    foaf:familyName "Ndiaye" ;
+    :inscritDans :Master_GDIL .
+
+# Étudiant en Licence
+:Etu_Fall rdf:type :Etudiant, owl:NamedIndividual ;
+    :matricule "P12045" ;
+    foaf:firstName "Cheikh" ;
+    foaf:familyName "Fall" ;
+    :inscritDans :Licence_Info .
+
+# Doctorant (Considéré comme étudiant inscrit en doctorat)
+:Doc_Diop rdf:type :Etudiant, owl:NamedIndividual ;
+    :matricule "P00123" ;
+    foaf:firstName "Awa" ;
+    foaf:familyName "Diop" ;
+    :inscritDans :Doctorat_Info .
+
+#  7. Infrastructure (2 individus) 
+
+:Batiment_A rdf:type :Batiment, owl:NamedIndividual ;
+    rdfs:label "Bâtiment A (UFR SAT)"@fr .
+
+:Salle_Fs1 rdf:type :Salle, owl:NamedIndividual ;
+    rdfs:label "Salle Fs1"@fr ;
+    :situeDans :Batiment_A .

@@ -1,0 +1,14 @@
+1-  dept_emp  OK
+2- tous 
+3- false 
+4- 
+SELECT c.customer_id, c.customer_name
+FROM customers c,
+  	(SELECT customer_id, COUNT(*) AS cust_count
+  	 FROM sales
+     GROUP BY customer_id
+	 ORDER BY cust_count DESC) AS a
+  WHERE c.customer_id = a.customer_id
+ORDER BY a.cust_count DESC;
+5-true OK
+6-

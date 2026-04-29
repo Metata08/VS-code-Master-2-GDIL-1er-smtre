@@ -1,0 +1,24 @@
+import 'package:flutter/material.dart';
+// 1. Importez le package Riverpod.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+void main() {
+  // 2. Le ProviderScope est le widget qui va stocker l'état de tous nos providers.
+  // C'est comme le "siège social" de notre service de livraison.
+  runApp(
+    const ProviderScope(
+      child: MyApp(),
+    ),
+  );
+}
+// Le reste de votre fichier MyApp reste inchangé pour l'instant.
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: Scaffold(body: Center(child: Text("Bientôt la navigation !"))),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
+

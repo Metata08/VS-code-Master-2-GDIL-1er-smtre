@@ -1,0 +1,19 @@
+\frametitle{Introduction}
+
+		\begin{tcolorbox}[title=\textcolor{white}{\textbf{Contexte général}},
+		  coltitle=blue]
+
+		\begin{itemize}
+		  \item les surfaces sont entraînées dans un mouvement de rotation ;
+		  \item les têtes de lecture se déplacent dans un plan fixe.
+		\end{itemize}
+
+		\end{tcolorbox}
+		\begin{itemize}
+			\item  \textbf{RI une branche de l'informatique}:
+			      \\ Domaine pour traiter les documents contenant du \textbf{text libre}
+				\\
+			\item \textbf{Objectif}:Permettre de retrouver rapidement des documents pertinents en fonction des \textbf{mots-clés} spécifiés à partir d’une requête utilisateur.
+			\item Elle est au cœur des moteurs de recherche modernes (Google, Bing, etc.).
+			\item Elle joue un rôle essentiel dans la recherche scientifique.
+		\end{itemize}

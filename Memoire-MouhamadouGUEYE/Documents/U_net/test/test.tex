@@ -1,0 +1,34 @@
+\documentclass[10pt, a4paper, oldfontcommands]{memoir}
+
+% --- Langue et Encodage ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel} % Adapté pour le français
+
+% --- Mise en page (Layout) ---
+% memoir permet de définir les marges très précisément
+\setlrmarginsandblock{3cm}{2.5cm}{*} % {Marge intérieure}{Marge extérieure}{ratio}
+\setulmarginsandblock{3cm}{3cm}{*}   % {Haut}{Bas}{ratio}
+\checkandfixthelayout                % Toujours appeler ceci après avoir changé le layout
+
+% --- Style des chapitres ---
+% Il existe de nombreux styles intégrés : demo, bianchi, bringhurst, chappell, etc.
+\chapterstyle{madsen} 
+
+% --- Style des pages (en-têtes et pieds de page) ---
+\makepagestyle{monstyle}
+\makeevenhead{monstyle}{\thepage}{}{\itshape\leftmark}
+\makeoddhead{monstyle}{\itshape\rightmark}{}{\thepage}
+\pagestyle{monstyle}
+
+\begin{document}
+
+\frontmatter % Pages de garde, préface (numérotées en chiffres romains)
+\tableofcontents
+
+\mainmatter  % Corps du document (numéroté en chiffres arabes)
+\chapter{Introduction}
+Ceci est un exemple de texte pour un format de type mémoire.
+
+\backmatter  % Annexes, bibliographie, index
+\end{document}

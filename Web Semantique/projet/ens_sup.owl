@@ -1,0 +1,194 @@
+@prefix : <http://www.ugb.sn/ressources/ens-sup#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@base <http://www.ugb.sn/ressources/ens-sup> .
+
+<http://www.ugb.sn/ressources/ens-sup> rdf:type owl:Ontology ;
+                                         rdfs:comment "Ontologie UGB - Master 2 GDIL - Groupe 5 et 6"@fr .
+
+#################################################################
+#    Object Properties (Propriétés reliant des classes)
+#################################################################
+
+###  http://www.ugb.sn/ressources/ens-sup#appartientA
+:appartientA rdf:type owl:ObjectProperty ;
+             rdfs:domain :Departement ;
+             rdfs:range :Faculte ;
+             rdfs:label "appartient à"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#contientUE
+:contientUE rdf:type owl:ObjectProperty ;
+            rdfs:domain :Formation ;
+            rdfs:range :UniteEnseignement ;
+            rdfs:label "contient UE"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#dependDe
+:dependDe rdf:type owl:ObjectProperty ;
+          rdfs:domain :Doctorat ;
+          rdfs:range :EcoleDoctorale ;
+          rdfs:label "dépend de"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#enseigne
+:enseigne rdf:type owl:ObjectProperty ;
+          owl:inverseOf :estEnseigneePar ;
+          rdfs:domain :Enseignant ;
+          rdfs:range :UniteEnseignement ;
+          rdfs:label "enseigne"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#estEnseigneePar
+:estEnseigneePar rdf:type owl:ObjectProperty ;
+                 rdfs:domain :UniteEnseignement ;
+                 rdfs:range :Enseignant ;
+                 rdfs:label "est enseignée par"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#inscritDans
+:inscritDans rdf:type owl:ObjectProperty ;
+             rdfs:domain :Etudiant ;
+             rdfs:range :Formation ;
+             rdfs:label "inscrit dans"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#membreDe
+:membreDe rdf:type owl:ObjectProperty ;
+          rdfs:domain :EnseignantChercheur ;
+          rdfs:range :Laboratoire ;
+          rdfs:label "membre de"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#offre
+:offre rdf:type owl:ObjectProperty ;
+       rdfs:domain :Faculte ;
+       rdfs:range :Formation ;
+       rdfs:label "offre"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#participeA
+:participeA rdf:type owl:ObjectProperty ;
+            rdfs:domain :EnseignantChercheur ;
+            rdfs:range :ProjetRecherche ;
+            rdfs:label "participe à"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#publie
+:publie rdf:type owl:ObjectProperty ;
+        rdfs:domain :EnseignantChercheur ;
+        rdfs:range :Publication ;
+        rdfs:label "publie"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#situeDans
+:situeDans rdf:type owl:ObjectProperty ;
+           rdfs:domain :Salle ;
+           rdfs:range :Batiment ;
+           rdfs:label "situé dans"@fr .
+
+#################################################################
+#    Data Properties (Attributs simples : String, Int...)
+#################################################################
+
+###  http://www.ugb.sn/ressources/ens-sup#matricule
+:matricule rdf:type owl:DatatypeProperty ;
+           rdfs:domain :Etudiant ;
+           rdfs:range xsd:string .
+
+###  http://www.ugb.sn/ressources/ens-sup#nom
+:nom rdf:type owl:DatatypeProperty ;
+     rdfs:domain :Personne ;
+     rdfs:range xsd:string .
+
+###  http://www.ugb.sn/ressources/ens-sup#prenom
+:prenom rdf:type owl:DatatypeProperty ;
+        rdfs:domain :Personne ;
+        rdfs:range xsd:string .
+
+#################################################################
+#    Classes & Contraintes (La partie Logique OWL)
+#################################################################
+
+###  http://www.ugb.sn/ressources/ens-sup#Batiment
+:Batiment rdf:type owl:Class .
+
+###  http://www.ugb.sn/ressources/ens-sup#Departement
+:Departement rdf:type owl:Class .
+
+###  http://www.ugb.sn/ressources/ens-sup#Doctorat
+:Doctorat rdf:type owl:Class ;
+          rdfs:subClassOf :Formation .
+
+###  http://www.ugb.sn/ressources/ens-sup#EcoleDoctorale
+:EcoleDoctorale rdf:type owl:Class .
+
+###  http://www.ugb.sn/ressources/ens-sup#Enseignant
+:Enseignant rdf:type owl:Class ;
+            rdfs:subClassOf :Personne ;
+            owl:disjointWith :Etudiant . 
+            # Contrainte Page 4 : Disjonction (Ne peut pas être étudiant)
+
+###  http://www.ugb.sn/ressources/ens-sup#EnseignantChercheur
+:EnseignantChercheur rdf:type owl:Class ;
+                     # Contrainte Page 3 : Intersection (Enseignant ET membre d'un Labo)
+                     owl:equivalentClass [ owl:intersectionOf ( :Enseignant
+                                                                [ rdf:type owl:Restriction ;
+                                                                  owl:onProperty :membreDe ;
+                                                                  owl:someValuesFrom :Laboratoire
+                                                                ]
+                                                              ) ;
+                                           rdf:type owl:Class
+                                         ] ;
+                     rdfs:subClassOf :Enseignant .
+
+###  http://www.ugb.sn/ressources/ens-sup#Etudiant
+:Etudiant rdf:type owl:Class ;
+          rdfs:subClassOf :Personne ,
+                          # Contrainte Page 4 : Cardinalité (Inscrit dans EXACTEMENT 1 formation)
+                          [ rdf:type owl:Restriction ;
+                            owl:onProperty :inscritDans ;
+                            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                            owl:onClass :Formation
+                          ] .
+
+###  http://www.ugb.sn/ressources/ens-sup#Faculte
+:Faculte rdf:type owl:Class ;
+         rdfs:label "Faculté ou UFR"@fr .
+
+###  http://www.ugb.sn/ressources/ens-sup#Formation
+:Formation rdf:type owl:Class ;
+           # Contrainte Page 4 : Cardinalité Min (Au moins 1 UE)
+           rdfs:subClassOf [ rdf:type owl:Restriction ;
+                             owl:onProperty :contientUE ;
+                             owl:minCardinality "1"^^xsd:nonNegativeInteger
+                           ] .
+
+###  http://www.ugb.sn/ressources/ens-sup#Laboratoire
+:Laboratoire rdf:type owl:Class .
+
+###  http://www.ugb.sn/ressources/ens-sup#Licence
+:Licence rdf:type owl:Class ;
+         rdfs:subClassOf :Formation .
+
+###  http://www.ugb.sn/ressources/ens-sup#Master
+:Master rdf:type owl:Class ;
+        rdfs:subClassOf :Formation .
+
+###  http://www.ugb.sn/ressources/ens-sup#Personne
+:Personne rdf:type owl:Class ;
+          rdfs:subClassOf foaf:Person .
+
+###  http://www.ugb.sn/ressources/ens-sup#ProjetRecherche
+:ProjetRecherche rdf:type owl:Class .
+
+###  http://www.ugb.sn/ressources/ens-sup#Publication
+:Publication rdf:type owl:Class .
+
+###  http://www.ugb.sn/ressources/ens-sup#Salle
+:Salle rdf:type owl:Class .
+
+###  http://www.ugb.sn/ressources/ens-sup#UniteEnseignement
+:UniteEnseignement rdf:type owl:Class ;
+                   # Contrainte Page 3 : Doit être enseignée par au moins 1 Prof
+                   rdfs:subClassOf [ rdf:type owl:Restriction ;
+                                     owl:onProperty :estEnseigneePar ;
+                                     owl:minCardinality "1"^^xsd:nonNegativeInteger
+                                   ] .
+
+###  http://www.ugb.sn/ressources/ens-sup#Universite
+:Universite rdf:type owl:Class .

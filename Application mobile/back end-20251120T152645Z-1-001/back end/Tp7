@@ -1,0 +1,248 @@
+// ============================================================================
+// FICHIER : lib/screens/login_screen.dart   (Connexion + Inscription combinées)
+// ============================================================================
+//
+// Ce fichier implémente un écran d’authentification complet :
+//   • Mode CONNEXION
+//   • Mode INSCRIPTION
+//
+// Il illustre des notions fondamentales :
+//   - ConsumerStatefulWidget : gestion d’état local + accès aux providers Riverpod
+//   - TextEditingController : récupération du texte saisi
+//   - Form + GlobalKey<FormState> : validation structurée
+//   - AuthRepository : couche métier propre pour Firebase Auth + Firestore
+//   - Gestion asynchrone : await + try/catch + loading indicator
+//   - Interface réactive : changement entre login / signup
+//
+// Ce code est un excellent support de cours pour enseigner une authentification
+// Flutter professionnelle.
+// ============================================================================
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../repositories/auth_repository.dart';
+
+
+// ============================================================================
+// 1. Un écran hybride : ConsumerStatefulWidget
+// ============================================================================
+//
+// Pourquoi ConsumerStatefulWidget ?
+// - StatefulWidget permet de gérer un état local (loading, mode login/signup, controllers).
+// - ConsumerWidget permet d’accéder à ref (Riverpod).
+// → ConsumerStatefulWidget combine les deux.
+//
+// On obtient :
+//   - setState() pour l’état du formulaire,
+//   - ref.read() et ref.watch() pour les providers,
+//   - un cycle de vie complet (initState, dispose…).
+//
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+
+  // ========================================================================
+  // 2. Contrôleurs de champs
+  // ========================================================================
+  //
+  // Ils servent à récupérer le texte tapé par l’utilisateur
+  // et à manipuler la valeur si nécessaire.
+  //
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _fullNameController = TextEditingController();
+
+  // Clé du formulaire → indispensable pour appeler .validate()
+  final _formKey = GlobalKey<FormState>();
+
+  // ========================================================================
+  // 3. États locaux de l'écran
+  // ========================================================================
+  //
+  // _isLoginMode : permet d’alterner entre “Se connecter” et “S’inscrire”
+  // _isLoading   : permet d’afficher un loader pendant les opérations Firebase
+  //
+  bool _isLoginMode = true;
+  bool _isLoading = false;
+
+
+  // ========================================================================
+  // 4. Méthode _submit() : logique principale d'authentification
+  // ========================================================================
+  //
+  // Cette méthode :
+  //  • valide le formulaire,
+  //  • appelle AuthRepository (signIn ou signUp),
+  //  • gère les erreurs,
+  //  • affiche un loader si nécessaire.
+  //
+  void _submit() async {
+    // On vérifie que tous les validateurs renvoient null
+    if (_formKey.currentState!.validate()) {
+
+      // Active l’indicateur de chargement
+      setState(() => _isLoading = true);
+
+      try {
+        // On lit l’instance d’AuthRepository via Riverpod
+        final authRepo = ref.read(authRepositoryProvider);
+
+        if (_isLoginMode) {
+          // === MODE CONNEXION ===
+          await authRepo.signIn(
+            email: _emailController.text.trim(),
+            password: _passwordController.text.trim(),
+          );
+        } else {
+          // === MODE INSCRIPTION ===
+          await authRepo.signUp(
+            email: _emailController.text.trim(),
+            password: _passwordController.text.trim(),
+            fullName: _fullNameController.text.trim(),
+          );
+        }
+
+        // Remarque pédagogique :
+        // AUCUNE redirection ici. Pourquoi ?
+        // → Parce que GoRouter surveille déjà authStateChanges
+        //   et redirige automatiquement l’utilisateur vers /home.
+
+      } catch (e) {
+        // En cas d’erreur (ex: mot de passe faible), on avertit l’utilisateur
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: Colors.red,
+          ),
+        );
+      } finally {
+        // On désactive le mode chargement quelles que soient les issues
+        if (mounted) {
+          setState(() => _isLoading = false);
+        }
+      }
+    }
+  }
+
+
+  // ========================================================================
+  // 5. Libération des ressources (bonne pratique PRO)
+  // ========================================================================
+  //
+  // On libère les contrôleurs lorsque l’écran est détruit.
+  // C’est indispensable pour éviter les fuites mémoire.
+  //
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _fullNameController.dispose();
+    super.dispose();
+  }
+
+
+  // ========================================================================
+  // 6. Build : construction de l’UI
+  // ========================================================================
+  //
+  // UI pédagogique :
+  //   - Formulaire structuré,
+  //   - Validation,
+  //   - Loader,
+  //   - Switch connexion / inscription,
+  //   - Accessibilité améliorée.
+  //
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        // AppBar dynamique selon le mode
+        title: Text(_isLoginMode ? 'Connexion' : 'Inscription'),
+      ),
+
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+
+          // Form : gère la validation globale
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+
+              children: [
+                // =============================================================
+                // Le champ Nom complet (uniquement en mode inscription)
+                // =============================================================
+                if (!_isLoginMode) ...[
+                  TextFormField(
+                    controller: _fullNameController,
+                    decoration: const InputDecoration(labelText: 'Nom complet'),
+                    validator: (value) =>
+                        value!.isEmpty ? 'Veuillez entrer votre nom.' : null,
+                  ),
+                  const SizedBox(height: 16),
+                ],
+
+                // =============================================================
+                // Champ Email
+                // =============================================================
+                TextFormField(
+                  controller: _emailController,
+                  decoration: const InputDecoration(labelText: 'Email'),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) =>
+                      !value!.contains('@') ? 'Email invalide.' : null,
+                ),
+                const SizedBox(height: 16),
+
+                // =============================================================
+                // Champ Mot de passe
+                // =============================================================
+                TextFormField(
+                  controller: _passwordController,
+                  decoration: const InputDecoration(labelText: 'Mot de passe'),
+                  obscureText: true,
+                  validator: (value) =>
+                      value!.length < 6 ? 'Le mot de passe doit faire au moins 6 caractères.' : null,
+                ),
+
+                const SizedBox(height: 24),
+
+                // =============================================================
+                // Bouton principal (Connexion / Inscription)
+                // Affiche un loader pendant le traitement
+                // =============================================================
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : ElevatedButton(
+                        onPressed: _submit,
+                        child: Text(_isLoginMode
+                            ? 'Se connecter'
+                            : 'S\'inscrire'),
+                      ),
+
+                // =============================================================
+                // Bouton pour changer de mode
+                // =============================================================
+                TextButton(
+                  onPressed: () =>
+                      setState(() => _isLoginMode = !_isLoginMode),
+                  child: Text(
+                    _isLoginMode
+                        ? 'Pas de compte ? S\'inscrire'
+                        : 'Déjà un compte ? Se connecter',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

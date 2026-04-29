@@ -1,0 +1,171 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dc:   <http://purl.org/dc/elements/1.1/> .
+@prefix ugb:  <http://www.ugb.sn/ressources/ens-sup#> .
+
+#################################################################
+#    ONTOLOGIE : Description de l'Enseignement Supérieur (RDFS)
+#################################################################
+
+# --- 1. CLASSES PRINCIPALES (Structure & Pédagogie) ---
+
+ugb:Universite a rdfs:Class ;
+    rdfs:label "Université"@fr ;
+    rdfs:comment "Établissement public d'enseignement supérieur"@fr .
+
+ugb:Faculte a rdfs:Class ;
+    rdfs:label "Faculté ou UFR"@fr ;
+    rdfs:comment "Unité de Formation et de Recherche"@fr .
+
+ugb:Departement a rdfs:Class ;
+    rdfs:label "Département"@fr ;
+    rdfs:comment "Subdivision d'une UFR regroupant des enseignants d'une même discipline"@fr .
+
+ugb:EcoleDoctorale a rdfs:Class ;
+    rdfs:label "École Doctorale"@fr .
+
+ugb:Laboratoire a rdfs:Class ;
+    rdfs:label "Laboratoire de Recherche"@fr .
+
+# --- HIÉRARCHIE DES FORMATIONS ---
+
+ugb:Formation a rdfs:Class ;
+    rdfs:label "Formation"@fr .
+
+ugb:Licence a rdfs:Class ;
+    rdfs:subClassOf ugb:Formation ;
+    rdfs:label "Licence"@fr .
+
+ugb:Master a rdfs:Class ;
+    rdfs:subClassOf ugb:Formation ;
+    rdfs:label "Master"@fr .
+
+ugb:Doctorat a rdfs:Class ;
+    rdfs:subClassOf ugb:Formation ;
+    rdfs:label "Doctorat"@fr .
+
+ugb:Maquette a rdfs:Class ;
+    rdfs:label "Maquette Pédagogique"@fr .
+
+ugb:UniteEnseignement a rdfs:Class ;
+    rdfs:label "Unité d'Enseignement (UE)"@fr .
+
+# --- HIÉRARCHIE DES PERSONNES (Alignement partiel avec FOAF) ---
+
+ugb:Personne a rdfs:Class ;
+    rdfs:subClassOf foaf:Person ;
+    rdfs:label "Personne"@fr .
+
+ugb:Etudiant a rdfs:Class ;
+    rdfs:subClassOf ugb:Personne ;
+    rdfs:label "Étudiant"@fr .
+
+ugb:Enseignant a rdfs:Class ;
+    rdfs:subClassOf ugb:Personne ;
+    rdfs:label "Enseignant"@fr .
+
+ugb:EnseignantChercheur a rdfs:Class ;
+    rdfs:subClassOf ugb:Enseignant ;
+    rdfs:label "Enseignant-Chercheur"@fr .
+
+ugb:PersonnelAdministratif a rdfs:Class ;
+    rdfs:subClassOf ugb:Personne ;
+    rdfs:label "Personnel Administratif"@fr .
+
+# --- AUTRES RESSOURCES (Recherche & Matériel) ---
+
+ugb:ProjetRecherche a rdfs:Class ;
+    rdfs:label "Projet de Recherche"@fr .
+
+ugb:Publication a rdfs:Class ;
+    rdfs:subClassOf foaf:Document ;
+    rdfs:label "Publication Scientifique"@fr .
+
+ugb:Batiment a rdfs:Class ;
+    rdfs:label "Bâtiment"@fr .
+
+ugb:Salle a rdfs:Class ;
+    rdfs:label "Salle de cours ou Amphithéâtre"@fr .
+
+#################################################################
+#    2. PROPRIÉTÉS (RELATIONS)
+#################################################################
+
+# --- Relations Structurelles ---
+
+ugb:appartientA a rdf:Property ;
+    rdfs:label "Appartient à"@fr ;
+    rdfs:domain ugb:Departement ;
+    rdfs:range ugb:Faculte .
+
+ugb:offre a rdf:Property ;
+    rdfs:label "Offre de formation"@fr ;
+    rdfs:domain ugb:Faculte ;
+    rdfs:range ugb:Formation .
+
+ugb:situeDans a rdf:Property ;
+    rdfs:label "Situé dans"@fr ;
+    rdfs:domain ugb:Salle ;
+    rdfs:range ugb:Batiment .
+
+# --- Relations Pédagogiques ---
+
+ugb:contientUE a rdf:Property ;
+    rdfs:label "Contient l'UE"@fr ;
+    rdfs:domain ugb:Formation ;
+    rdfs:range ugb:UniteEnseignement .
+
+ugb:enseigne a rdf:Property ;
+    rdfs:label "Enseigne"@fr ;
+    rdfs:domain ugb:Enseignant ;
+    rdfs:range ugb:UniteEnseignement .
+
+ugb:estEnseigneePar a rdf:Property ;
+    rdfs:label "Est enseignée par"@fr ;
+    rdfs:domain ugb:UniteEnseignement ;
+    rdfs:range ugb:Enseignant .
+
+ugb:inscritDans a rdf:Property ;
+    rdfs:label "Est inscrit dans"@fr ;
+    rdfs:domain ugb:Etudiant ;
+    rdfs:range ugb:Formation .
+
+# --- Relations de Recherche ---
+
+ugb:membreDe a rdf:Property ;
+    rdfs:label "Est membre de"@fr ;
+    rdfs:domain ugb:EnseignantChercheur ;
+    rdfs:range ugb:Laboratoire .
+
+ugb:participeA a rdf:Property ;
+    rdfs:label "Participe au projet"@fr ;
+    rdfs:domain ugb:EnseignantChercheur ;
+    rdfs:range ugb:ProjetRecherche .
+
+ugb:publie a rdf:Property ;
+    rdfs:label "Publie"@fr ;
+    rdfs:domain ugb:EnseignantChercheur ;
+    rdfs:range ugb:Publication .
+
+# --- Relations Doctorales Spécifiques ---
+
+ugb:dependDe a rdf:Property ;
+    rdfs:label "Dépend de l'École Doctorale"@fr ;
+    rdfs:domain ugb:Doctorat ;
+    rdfs:range ugb:EcoleDoctorale .
+
+# --- Propriétés de Données (Attributs simples) ---
+
+ugb:nom a rdf:Property ;
+    rdfs:domain ugb:Personne ;
+    rdfs:range xsd:string .
+
+ugb:prenom a rdf:Property ;
+    rdfs:domain ugb:Personne ;
+    rdfs:range xsd:string .
+
+ugb:matricule a rdf:Property ;
+    rdfs:domain ugb:Etudiant ;
+    rdfs:range xsd:string .

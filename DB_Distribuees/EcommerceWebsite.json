@@ -1,0 +1,102 @@
+[
+  {
+    "_id": 1,
+    "product_name": "iPhone 12",
+    "category": "Electronics",
+    "price": 999,
+    "quantity": 10,
+    "description": "Apple iPhone 12 - 128GB, Blue",
+    "reviews": [
+      {
+        "user_id": 101,
+        "rating": 4,
+        "comment": "Great phone, love the camera!"
+      },
+      {
+        "user_id": 102,
+        "rating": 5,
+        "comment": "Best iPhone ever!"
+      }
+    ]
+  },
+  {
+    "_id": 2,
+    "product_name": "Samsung Galaxy S21",
+    "category": "Electronics",
+    "price": 899,
+    "quantity": 5,
+    "description": "Samsung Galaxy S21 - 256GB, Phantom Black",
+    "reviews": [
+      {
+        "user_id": 103,
+        "rating": 4,
+        "comment": "Amazing display and performance."
+      },
+      {
+        "user_id": 104,
+        "rating": 3,
+        "comment": "Battery life could be better."
+      }
+    ]
+  },
+  {
+    "_id": 3,
+    "product_name": "Sony PlayStation 5",
+    "category": "Gaming",
+    "price": 499,
+    "quantity": 2,
+    "description": "Sony PlayStation 5 Console - 825GB SSD",
+    "reviews": [
+      {
+        "user_id": 105,
+        "rating": 5,
+        "comment": "Next-gen gaming at its best!"
+      },
+      {
+        "user_id": 106,
+        "rating": 4,
+        "comment": "Impressive graphics and load times."
+      }
+    ]
+  },
+  {
+    "_id": 4,
+    "product_name": "LG OLED TV",
+    "category": "Electronics",
+    "price": 1999,
+    "quantity": 3,
+    "description": "LG OLED65C1PUB 65-Inch 4K Smart OLED TV",
+    "reviews": [
+      {
+        "user_id": 107,
+        "rating": 5,
+        "comment": "Stunning picture quality!"
+      },
+      {
+        "user_id": 108,
+        "rating": 4,
+        "comment": "Great for movie nights."
+      }
+    ]
+  },
+  {
+    "_id": 5,
+    "product_name": "Nike Air Zoom Pegasus 38",
+    "category": "Sports",
+    "price": 119,
+    "quantity": 15,
+    "description": "Men's Running Shoes - Black/White",
+    "reviews": [
+      {
+        "user_id": 109,
+        "rating": 5,
+        "comment": "Comfortable and stylish."
+      },
+      {
+        "user_id": 110,
+        "rating": 3,
+        "comment": "Sole wears out too quickly."
+      }
+    ]
+  }
+]

@@ -1,0 +1,178 @@
+// ============================================================================
+// FICHIER : lib/repositories/incident_repository_firebase.dart
+// ============================================================================
+//
+// OBJECTIF DE CE FICHIER :
+// ------------------------
+// Ce fichier contient **tout le code permettant d’envoyer un incident** vers
+// Firebase (Firestore + Storage), avec ou sans image.
+//
+// Il illustre parfaitement une architecture moderne et propre :
+//   • La logique métier est isolée dans un "Repository".  
+//   • Les widgets Flutter NE CONTIENNENT PAS de code Firebase direct.  
+//   • Le modèle de données est clair, structuré et sécurisé.  
+//
+// Ce fichier est un EXCELLENT support pédagogique pour montrer :
+//   ✓ comment structurer un backend NoSQL dans Firestore,
+//   ✓ comment uploader un fichier dans Firebase Storage,
+//   ✓ comment récupérer l’utilisateur authentifié,
+//   ✓ comment combiner Auth + Storage + Firestore,
+//   ✓ comment organiser un vrai code d'entreprise.
+//
+// ============================================================================
+
+
+// -----------------------------------------------------------------------------
+// Importation des bibliothèques nécessaires
+// -----------------------------------------------------------------------------
+
+import 'dart:io';  
+// Permet de manipuler des fichiers locaux (images prises avec la caméra)
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+// Base de données NoSQL de Firebase (documents, collections, requêtes)
+
+import 'package:firebase_auth/firebase_auth.dart';
+// Permet de récupérer l’utilisateur authentifié (FirebaseAuth.instance.currentUser)
+
+import 'package:firebase_storage/firebase_storage.dart';
+// Permet de stocker des fichiers (images, vidéos, documents…) dans Firebase Storage
+
+
+
+// ============================================================================
+//  CLASSE PRINCIPALE : IncidentRepository
+// ============================================================================
+//
+// Cette classe est le "REPOSITORY" responsable de :
+//   - envoyer un incident vers Firestore,
+//   - uploader une image dans Firebase Storage,
+//   - associer l’incident à l’utilisateur connecté,
+//   - structurer la logique métier en dehors de l’UI.
+//
+// Cela donne un code modulaire, maintenable et professionnel.
+//
+// ============================================================================
+class IncidentRepository {
+
+  // Instances uniques des services Firebase.
+  // Cela évite de les recréer à chaque appel.
+  final _firestore = FirebaseFirestore.instance;  // Base de données Firestore
+  final _storage = FirebaseStorage.instance;      // Stockage des images
+  final _auth = FirebaseAuth.instance;            // Authentification utilisateur
+
+
+
+  // ==========================================================================
+  // MÉTHODE PRINCIPALE : addIncident()
+  // ==========================================================================
+  //
+  // Objectif :
+  // ----------
+  // Ajouter un incident dans Firestore, en gérant éventuellement l’upload
+  // d’une image dans Firebase Storage.
+  //
+  // Champs stockés :
+  //   - titre
+  //   - description
+  //   - lieu
+  //   - imageUrl (uploadée ou par défaut)
+  //   - createdAt (horodatage serveur)
+  //   - userId (ID Firebase de l’utilisateur connecté)
+  //   - status (ex : “Nouveau”)
+  //
+  // Logique détaillée :
+  //   1) Vérifier que l’utilisateur est authentifié
+  //   2) Si une image existe → upload vers Storage + récupération du lien public
+  //   3) Créer un document Firestore avec toutes les informations
+  //
+  // ==========================================================================
+  Future<void> addIncident({
+    required String title,          // Titre de l'incident
+    required String description,    // Description détaillée
+    required String location,       // Localisation de l'incident
+    File? imageFile,                // Fichier image (optionnel)
+  }) async {
+
+    // -----------------------------------------------------------------------
+    // 1) Vérification de l'utilisateur authentifié
+    // -----------------------------------------------------------------------
+    //
+    // Firestore fonctionne par utilisateur.  
+    // On impose que l’utilisateur soit connecté pour créer un incident.
+    //
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw Exception('Utilisateur non authentifié.');
+    }
+
+
+    // -----------------------------------------------------------------------
+    // 2) Gestion de l’image (si fournie)
+    // -----------------------------------------------------------------------
+    //
+    // Par défaut, si l’utilisateur n’envoie pas d’image,
+    // on attribue un placeholder. Cela évite d’afficher une image vide.
+    //
+    String imageUrl =
+        'https://via.placeholder.com/400x200.png?text=Image+Indisponible';
+
+    // Si l’utilisateur choisit une image :
+    // - On construit un chemin unique (utilisateur + timestamp)
+    // - On envoie la photo dans Firebase Storage
+    // - On récupère l’URL publique
+    //
+    if (imageFile != null) {
+
+      // Chemin unique dans Firebase Storage :
+      //
+      // Exemple :
+      //   incidents/USER_ID/1709834758392.jpg
+      //
+      final path =
+          'incidents/${user.uid}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+      final ref = _storage.ref(path);
+
+      // upload de l’image
+      final snap = await ref.putFile(
+        imageFile,
+        SettableMetadata(
+          contentType: 'image/jpeg',  // indique le type MIME
+        ),
+      );
+
+      // Récupération de l’URL publique
+      imageUrl = await snap.ref.getDownloadURL();
+
+      // Log utile pour le debug
+      // ignore: avoid_print
+      print('UPLOAD OK: ${snap.ref.fullPath}');
+    }
+
+
+    // -----------------------------------------------------------------------
+    // 3) Enregistrement des données dans Firestore
+    // -----------------------------------------------------------------------
+    //
+    // Ici on crée un document dans la collection "incidents".
+    // Chaque document contient les champs décrits ci-dessus.
+    //
+    await _firestore.collection('incidents').add({
+      'titre': title.trim(),
+      'description': description.trim(),
+      'lieu': location.trim(),
+      'imageUrl': imageUrl,
+      'status': 'Nouveau',                       // Exemple de statut initial
+      'createdAt': FieldValue.serverTimestamp(), // Timestamp serveur fiable
+      'userId': user.uid,                        // ID du créateur
+    });
+
+    // À ce stade :
+    // - L’image est uploadée (si fournie)
+    // - Les données sont stockées dans Firestore
+    // - L’incident appartient à l’utilisateur connecté
+  }
+
+}

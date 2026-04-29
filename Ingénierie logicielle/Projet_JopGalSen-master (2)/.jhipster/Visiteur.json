@@ -1,0 +1,23 @@
+{
+  "annotations": {
+    "changelogDate": "20250801005718"
+  },
+  "applications": "*",
+  "fields": [
+    {
+      "fieldName": "cv",
+      "fieldType": "String"
+    }
+  ],
+  "name": "Candidate",
+  "relationships": [
+    {
+      "otherEntityName": "users",
+      "otherEntityRelationshipName": "Candidate",
+      "relationshipName": "user",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

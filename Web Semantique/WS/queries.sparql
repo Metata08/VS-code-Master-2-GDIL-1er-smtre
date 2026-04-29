@@ -1,0 +1,50 @@
+# Requêtes SPARQL de Validation
+
+Ce fichier contient des requêtes SPARQL pour tester les données RDF et l'ontologie.
+Préfix sur UGB pour les exemples, adaptez pour UASZ.
+
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX ens: <http://www.ugb.sn/ressources/ens-sup.rdfs#>
+
+## 1. Lister toutes les Universités et leurs noms
+SELECT ?univ ?nom
+WHERE {
+  ?univ rdf:type ens:Universite .
+  ?univ ens:nom ?nom .
+}
+
+## 2. Lister les Formations offertes par l'UFR SAT
+SELECT ?formation ?nomFormation
+WHERE {
+  ?ufr ens:nom "Sciences Appliquées et Technologie" .
+  ?ufr ens:offreFormation ?formation .
+  ?formation ens:nom ?nomFormation .
+}
+
+## 3. Trouver les Enseignant-Chercheurs et leur Laboratoire
+SELECT ?personne ?nom ?laboNom
+WHERE {
+  ?personne rdf:type ens:EnseignantChercheur .
+  ?personne ens:nom ?nom .
+  ?personne ens:membreDe ?labo .
+  ?labo ens:nom ?laboNom .
+}
+
+## 4. Lister les étudiants et leur formation
+SELECT ?etudiant ?nomEtudiant ?formationNom
+WHERE {
+  ?etudiant rdf:type ens:Etudiant .
+  ?etudiant ens:nom ?nomEtudiant .
+  ?etudiant ens:inscritDans ?formation .
+  ?formation ens:nom ?formationNom .
+}
+
+## 5. Vérifier l'inférence (nécessite un raisonneur OWL)
+# Cette requête devrait retourner les EnseignantChercheur même si on demande ?x a ens:Personne
+SELECT ?personne ?type
+WHERE {
+  ?personne rdf:type ens:Personne .
+  ?personne rdf:type ?type .
+}

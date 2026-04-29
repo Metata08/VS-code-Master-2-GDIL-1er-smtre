@@ -1,0 +1,192 @@
+\documentclass[11pt]{beamer}
+
+% =====================
+% Thème et packages
+% =====================
+\usetheme{CambridgeUS}
+\usecolortheme{default}
+
+\usepackage[T1]{fontenc}
+\usepackage[frenchb]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+
+% =====================
+% Informations du document
+% =====================
+\title[Recherche d'information (RI)]{Recherche d'Information : Vue d’ensemble}
+\subtitle{Article 8 : \textit{Information Retrieval: An Overview}}
+\author{Mouhamadou GUEYE \& Mame Anta BATHILY}
+\date{UGB/SAT}
+\institute{Master II Informatique  \\ Gestion de Données et Génie Logiciel\\ (GDIL)}
+
+% =====================
+\begin{document}
+	% =====================
+	
+	% Page de titre
+	\begin{frame}
+		\titlepage
+	\end{frame}
+	
+	% =====================
+	% Plan
+	% =====================
+	\begin{frame}{Plan de la présentation}
+		\tableofcontents
+	\end{frame}
+	
+	% =====================
+	\section{Introduction}
+	% =====================
+	\begin{frame}{Introduction}
+		\begin{itemize}
+			\item  \textbf{Historique:}
+			      \\ Domaine pour traiter les documents contenant du \textbf{text libre}
+				\\ 
+			\item \textbf{Objectif}:Permettre de retrouver rapidement des documents pertinents en fonction des \textbf{mots-clés} spécifiés à partir d’une requête utilisateur.
+			\item Elle est au cœur des moteurs de recherche modernes (Google, Bing, etc.).
+			\item Elle joue un rôle essentiel dans la recherche scientifique.
+		\end{itemize}
+	\end{frame}
+
+
+	\begin{frame}{Contexte général}
+		\begin{itemize}
+			\item  \textbf{RI une branche de l'informatique}:
+			      \\ Domaine pour traiter les documents contenant du \textbf{text libre}
+				\\ 
+			\item \textbf{Objectif}:Permettre de retrouver rapidement des documents pertinents en fonction des \textbf{mots-clés} spécifiés à partir d’une requête utilisateur.
+			\item Elle est au cœur des moteurs de recherche modernes (Google, Bing, etc.).
+			\item Elle joue un rôle essentiel dans la recherche scientifique.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Résumé de l’article}
+	% =====================
+	
+	\begin{frame}{Résumé de l’article}
+		\begin{itemize}
+			\item L’article présente une vue globale de la recherche d’information.
+			\item Il retrace son évolution historique depuis les années 1950.
+			\item Il décrit les principaux modèles théoriques de recherche d’information.
+			\item Il analyse les spécificités de la recherche d’information sur le Web.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Problématiques}
+	% =====================
+	
+	\begin{frame}{Problématiques abordées}
+		\begin{itemize}
+			\item Explosion du volume d’informations disponibles.
+			\item Difficulté à trouver une information pertinente.
+			\item Mauvaise structuration des données sur le Web.
+			\item Limites des modèles classiques face au Web.
+			\item Subjectivité de la notion de pertinence.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Solutions proposées}
+	% =====================
+	
+	\begin{frame}{Solutions proposées}
+		\begin{itemize}
+			\item Développement de modèles de recherche d’information.
+			\item Utilisation de moteurs de recherche Web performants.
+			\item Exploitation des hyperliens et statistiques d’usage.
+			\item Évaluation des systèmes via le rappel et la précision.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Modèles de recherche d’information}
+	% =====================
+	
+	\begin{frame}{Modèle Booléen}
+		\begin{itemize}
+			\item Basé sur la logique booléenne (AND, OR, NOT).
+			\item Simple et rapide à implémenter.
+			\item Très précis mais difficile pour les utilisateurs débutants.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Modèle Vectoriel}
+		\begin{itemize}
+			\item Documents et requêtes représentés comme des vecteurs.
+			\item Utilisation de mesures de similarité (ex : cosinus).
+			\item Classement des documents par pertinence.
+		\end{itemize}
+	\end{frame}
+	
+	\begin{frame}{Modèle Probabiliste}
+		\begin{itemize}
+			\item Basé sur la probabilité de pertinence d’un document.
+			\item Principe de classement probabiliste.
+			\item Très utilisé dans les systèmes modernes.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Recherche d’information sur le Web}
+	% =====================
+	
+	\begin{frame}{Spécificités du Web}
+		\begin{itemize}
+			\item Volume massif de documents.
+			\item Contenu dynamique et hétérogène.
+			\item Présence de documents dupliqués.
+			\item Requêtes courtes et imprécises.
+			\item Grande diversité d’utilisateurs.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Évaluation des systèmes IR}
+	% =====================
+	
+	\begin{frame}{Évaluation}
+		\begin{itemize}
+			\item \textbf{Rappel (Recall)} : proportion de documents pertinents retrouvés.
+			\item \textbf{Précision (Precision)} : proportion de documents pertinents parmi les résultats.
+			\item Compromis entre rappel et précision.
+			\item Sur le Web, la qualité des pages est aussi importante que leur pertinence.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Perspectives}
+	% =====================
+	
+	\begin{frame}{Perspectives et valeur ajoutée}
+		\begin{itemize}
+			\item Application des modèles IR à des corpus locaux francophones.
+			\item Intégration de l’intelligence artificielle.
+			\item Amélioration de l’expérience utilisateur.
+			\item Étude comparative et implémentation d’outils IR.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\section{Conclusion}
+	% =====================
+	
+	\begin{frame}{Conclusion}
+		\begin{itemize}
+			\item La recherche d’information est devenue indispensable.
+			\item Elle soutient la recherche scientifique et l’accès au savoir.
+			\item Son importance va croître avec l’augmentation des données.
+		\end{itemize}
+	\end{frame}
+	
+	% =====================
+	\begin{frame}
+		\centering
+		\Huge Merci pour votre attention  \\ \textbf{JËRËJËF !}
+	\end{frame}
+	
+	% =====================
+\end{document}

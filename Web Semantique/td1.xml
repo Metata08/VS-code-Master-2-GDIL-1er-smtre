@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF
+xmlns:rdf="http://www.w3.org/1999/02/22-rfd-syntax-ns#"
+xml:base="http://www.uasz.sn/2025/12/14/humans.rdfs-instances"
+xmlns ="http://www.uasz.sn/2025/12/14/humans.rdfs"  >
+
+<rdf:Description rdf:ID="Moussa" >
+
+
+
+</rdf:Description>
+
+</rdf:RDF>

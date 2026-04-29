@@ -1,0 +1,10 @@
+anlyse exploratoire 
+graphique de repartition des hommes et de femmes en fonction des age
+
+arbre de decision 
+naive base 
+knn 
+svm 
+
+
+classification avec des models 

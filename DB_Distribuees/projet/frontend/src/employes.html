@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiblioUniv - Administration </title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body class="bg-background">
+    <div class="d-flex min-vh-100">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar d-flex flex-column py-4">
+            <div class="px-4 mb-5">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary rounded-xl p-2.5 d-flex align-items-center justify-content-center shadow-lg"
+                        style="width: 44px; height: 44px;">
+                        <i data-lucide="library" class="text-white" style="width: 24px;"></i>
+                    </div>
+                    <span class="h4 mb-0 font-bold font-display text-white">BiblioUniv</span>
+                </div>
+            </div>
+
+            <nav class="flex-grow-1">
+                <ul class="list-unstyled">
+                    <li><a href="dashboard.html" class="nav-link"><i
+                                data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+                    <li><a href="etudiants.html" class="nav-link"><i data-lucide="users"></i><span>Étudiants</span></a>
+                    </li>
+                    <li><a href="ouvrages.html" class="nav-link"><i data-lucide="book-open"></i><span>Ouvrage</span></a>
+                    </li>
+                    <li><a href="emprunts.html" class="nav-link"><i data-lucide="arrow-left-right"></i><span>Prêts &
+                                Retours</span></a></li>
+                    <li class="px-3 mt-4 mb-2"><span
+                            class="text-xs text-slate-500 font-bold uppercase tracking-widest px-3">Analyst</span></li>
+                    <li><a href="requetes.html" class="nav-link"><i data-lucide="pie-chart"></i><span>Bilans &
+                                Stats</span></a></li>
+                    <li><a href="employes.html" class="nav-link active"><i
+                                data-lucide="shield-check"></i><span>Administration</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <!-- Header -->
+            <header class="header justify-content-between">
+                <div class="d-flex align-items-center gap-4">
+                    <div class="d-flex flex-column">
+                        <h1 class="h4 mb-0 font-bold font-display text-slate-900">Espace Administration</h1>
+                        <p class="text-xs text-muted-foreground mb-0 font-medium">Contrôle d'accès et personnel UGB/UAD
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <button
+                        class="btn btn-ghost px-2 py-1 rounded-xl d-flex align-items-center gap-2 hover:bg-slate-50 transition-all">
+                        <div class="bg-indigo-600 rounded-lg p-1.5 text-white font-bold text-xs" id="userInitial">SA
+                        </div>
+                        <div class="text-start d-none d-md-block">
+                            <p id="userName" class="text-xs font-bold mb-0 leading-tight">Utilisateur</p>
+                            <p id="userRole" class="text-xs text-muted-foreground mb-0">Rôle</p>
+                        </div>
+                    </button>
+                    <div class="vr mx-2 bg-slate-200" style="height: 32px; width: 1.5px; opacity: 1;"></div>
+                    <button
+                        class="btn btn-ghost p-2.5 rounded-xl border border-slate-200 bg-white shadow-sm hover:bg-red-50 hover:text-red-600 hover:border-red-100 transition-all btn-logout"
+                        title="Déconnexion">
+                        <i data-lucide="log-out" style="width: 20px;"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Restricted Content -->
+            <main class="flex-grow-1 d-flex align-items-center justify-content-center p-4 p-xl-5">
+                <div class="stat-card p-5 text-center animate-slide-up" style="max-width: 600px;">
+                    <div class="d-inline-flex p-4 bg-amber-50 rounded-3xl mb-4 border border-amber-100">
+                        <i data-lucide="lock" class="text-amber-600" style="width: 48px; height: 48px;"></i>
+                    </div>
+                    <h2 class="h3 font-display font-bold text-slate-900 mb-3">Accès Restreint</h2>
+                    <p class="text-slate-500 mb-5 leading-relaxed">
+                        Cette section contient des informations sensibles sur les employés et les configurations
+                        serveurs distribués. <br>
+                        Seuls les <strong>Administrateurs Réseau</strong> authentifiés peuvent consulter ces données.
+                    </p>
+                    <div class="table-container text-start mb-5 shadow-none border-slate-100">
+                        <table class="table mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">IdEmp</th>
+                                    <th>Nom</th>
+                                    <th>Statut</th>
+                                    <th>Site</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <button class="btn btn-primary-gradient px-4 py-2.5 rounded-xl font-bold">Demander
+                            l'accès</button>
+                        <a href="dashboard.html"
+                            class="btn btn-ghost px-4 py-2.5 rounded-xl font-bold border border-slate-200">Retour au
+                            Dashboard</a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/data-service.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.getElementById('employeTableBody');
+            const employes = window.DataService.getEmployees();
+
+            body.innerHTML = employes.map(e => `
+          <tr>
+            <td class="ps-4 font-mono text-xs">${e.idEmp}</td>
+            <td class="font-bold">${e.nom}</td>
+            <td class="text-xs font-semibold uppercase text-slate-500">${e.statut}</td>
+            <td><div class="university-badge ${e.Bibliothèque === 'UGB' ? 'badge-ugb' : 'badge-uad'}">${e.Bibliothèque}</div></td>
+          </tr>
+        `).join('');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+
+</html>

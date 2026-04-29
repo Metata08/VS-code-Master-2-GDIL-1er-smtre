@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiblioUniv - Intelligence Répartie</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .report-card {
+            cursor: pointer;
+            border: 2px solid transparent !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .report-card:hover {
+            border-color: hsl(var(--primary) / 0.3) !important;
+            background: hsl(var(--primary) / 0.02);
+            transform: scale(1.02);
+        }
+
+        .report-card.active {
+            border-color: hsl(var(--primary)) !important;
+            background: white;
+            box-shadow: var(--shadow-lg) !important;
+        }
+    </style>
+</head>
+
+<body class="bg-background">
+    <div class="d-flex min-vh-100">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar d-flex flex-column py-4">
+            <div class="px-4 mb-5">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary rounded-xl p-2.5 d-flex align-items-center justify-content-center shadow-lg"
+                        style="width: 44px; height: 44px;">
+                        <i data-lucide="library" class="text-white" style="width: 24px;"></i>
+                    </div>
+                    <span class="h4 mb-0 font-bold font-display text-white">BiblioUniv</span>
+                </div>
+            </div>
+
+            <nav class="flex-grow-1">
+                <ul class="list-unstyled">
+                    <li><a href="dashboard.html" class="nav-link"><i
+                                data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+                    <li><a href="etudiants.html" class="nav-link"><i data-lucide="users"></i><span>Étudiants</span></a>
+                    </li>
+                    <li><a href="ouvrages.html" class="nav-link"><i data-lucide="book-open"></i><span>Ouvrage</span></a>
+                    </li>
+                    <li><a href="emprunts.html" class="nav-link"><i data-lucide="arrow-left-right"></i><span>Prêts &
+                                Retours</span></a></li>
+                    <li class="px-3 mt-4 mb-2"><span
+                            class="text-xs text-slate-500 font-bold uppercase tracking-widest px-3">Analyst</span></li>
+                    <li><a href="requetes.html" class="nav-link active"><i data-lucide="pie-chart"></i><span>Bilans &
+                                Stats</span></a></li>
+                    <li><a href="employes.html" class="nav-link"><i
+                                data-lucide="shield-check"></i><span>Administration</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <!-- Header -->
+            <header class="header justify-content-between">
+                <div class="d-flex align-items-center gap-4">
+                    <div class="d-flex flex-column">
+                        <h1 class="h4 mb-0 font-bold font-display text-slate-900">Rapports & Statistiques</h1>
+                        <p class="text-xs text-muted-foreground mb-0 font-medium">Analyse consolidée du réseau
+                            BiblioUniv
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <button
+                        class="btn btn-ghost px-2 py-1 rounded-xl d-flex align-items-center gap-2 hover:bg-slate-50 transition-all">
+                        <div class="bg-indigo-600 rounded-lg p-1.5 text-white font-bold text-xs" id="userInitial">SA
+                        </div>
+                        <div class="text-start d-none d-md-block">
+                            <p id="userName" class="text-xs font-bold mb-0 leading-tight">Utilisateur</p>
+                            <p id="userRole" class="text-xs text-muted-foreground mb-0">Rôle</p>
+                        </div>
+                    </button>
+                    <div class="vr mx-2 bg-slate-200" style="height: 32px; width: 1.5px; opacity: 1;"></div>
+                    <button
+                        class="btn btn-ghost p-2.5 rounded-xl border border-slate-200 bg-white shadow-sm hover:bg-red-50 hover:text-red-600 hover:border-red-100 transition-all btn-logout"
+                        title="Déconnexion">
+                        <i data-lucide="log-out" style="width: 20px;"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="p-4 p-xl-5">
+                <div class="mb-5 animate-slide-up">
+                    <h2 class="h2 font-bold font-display mb-2">Décisions Stratégiques</h2>
+                    <p class="text-slate-500 max-w-2xl">Sélectionnez un modèle de rapport pour extraire les données
+                        agrégées à travers les sites UGB et UAD.</p>
+                </div>
+
+                <!-- Report Selectors -->
+                <div class="row g-4 mb-5 animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="stat-card report-card active" data-query="all-students">
+                            <div class="p-2.5 bg-blue-50 border border-blue-100 rounded-xl w-fit mb-3">
+                                <i data-lucide="users" class="text-blue-600" style="width: 20px;"></i>
+                            </div>
+                            <h5 class="text-sm font-bold text-slate-900 mb-1">Répertoire Étudiants</h5>
+                            <p class="text-[10px] text-slate-500 uppercase font-bold tracking-tight">Liste complète
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="stat-card report-card" data-query="students-with-loans">
+                            <div class="p-2.5 bg-emerald-50 border border-emerald-100 rounded-xl w-fit mb-3">
+                                <i data-lucide="user-check" class="text-emerald-600" style="width: 20px;"></i>
+                            </div>
+                            <h5 class="text-sm font-bold text-slate-900 mb-1">Emprunteurs Actifs</h5>
+                            <p class="text-[10px] text-slate-500 uppercase font-bold tracking-tight">Classement par
+                                volume
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="stat-card report-card" data-query="active-loans">
+                            <div class="p-2.5 bg-amber-50 border border-amber-100 rounded-xl w-fit mb-3">
+                                <i data-lucide="activity" class="text-amber-600" style="width: 20px;"></i>
+                            </div>
+                            <h5 class="text-sm font-bold text-slate-900 mb-1">Livres non Rendus</h5>
+                            <p class="text-[10px] text-slate-500 uppercase font-bold tracking-tight">Prêts en cours</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="stat-card report-card" data-query="books-stats">
+                            <div class="p-2.5 bg-indigo-50 border border-indigo-100 rounded-xl w-fit mb-3">
+                                <i data-lucide="bar-chart-3" class="text-indigo-600" style="width: 20px;"></i>
+                            </div>
+                            <h5 class="text-sm font-bold text-slate-900 mb-1">État des Stocks</h5>
+                            <p class="text-[10px] text-slate-500 uppercase font-bold tracking-tight">Analyse par domaine
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Table -->
+                <div class="animate-slide-up" style="animation-delay: 0.2s;">
+                    <div class="table-container p-0">
+                        <div class="p-4 bg-slate-50/80 border-bottom d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                <i data-lucide="list" class="text-slate-400" style="width: 18px;"></i>
+                                <span id="reportTitle"
+                                    class="text-xs font-bold text-slate-600 uppercase tracking-widest">Ensemble des
+                                    étudiants</span>
+                            </div>
+                            <button
+                                class="btn btn-ghost p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100">
+                                <i data-lucide="download" style="width: 16px;" class="text-slate-500"></i>
+                            </button>
+                        </div>
+                        <div id="resultsContainer" class="p-0">
+                            <!-- JS Inject -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="../assets/js/data-service.js"></script>
+    <script src="../assets/js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.getElementById('resultsContainer');
+            const titleEl = document.getElementById('reportTitle');
+            const cards = document.querySelectorAll('.report-card');
+            const ds = window.DataService;
+
+            async function renderResults(queryType) {
+                container.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-slate-500">Chargement des données...</p></div>';
+                let content = '';
+
+                try {
+                    switch (queryType) {
+                        case 'all-students':
+                            titleEl.textContent = "Registre des Étudiants (Réseau)";
+                            const students = await ds.getStudents();
+                            content = `
+                                <table class="table mb-0">
+                                    <thead><tr><th class="ps-5">Nom de l'Étudiant</th><th>Université / Site</th><th>Adresse</th><th>Filière d'Étude</th><th class="text-center">Prêts Cumulés</th></tr></thead>
+                                    <tbody>
+                                        ${students.map(s => `
+                                            <tr>
+                                                <td class="ps-5 font-bold text-slate-900">${s.nom}</td>
+                                                <td><div class="university-badge ${s.universite === 'UGB' ? 'badge-ugb' : 'badge-uad'}">${s.universite}</div></td>
+                                                <td class="text-xs text-slate-500">${s.adresse}</td>
+                                                <td class="text-sm font-semibold">${s.specialite}</td>
+                                                <td class="text-center"><span class="badge bg-slate-100 text-black border border-slate-200 uppercase tracking-widest text-[10px] py-1 px-2 font-bold">${s.nbreEmprunts || 0}</span></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            `;
+                            break;
+                        case 'students-with-loans':
+                            titleEl.textContent = "Classement des Meilleurs Lecteurs";
+                            const [allLoans, allSt] = await Promise.all([ds.getLoans(), ds.getStudents()]);
+
+                            const studentsWithCumul = allSt.map(s => {
+                                const cumul = allLoans.filter(l => l.idEtud === s.id).length;
+                                return { ...s, cumulPrêts: cumul };
+                            }).sort((a, b) => b.cumulPrêts - a.cumulPrêts);
+
+                            content = `
+                                <table class="table mb-0">
+                                    <thead><tr><th class="ps-5">Étudiant</th><th>Université</th><th class="text-center">Total Livres Empruntés</th></tr></thead>
+                                    <tbody>
+                                        ${studentsWithCumul.map((s, idx) => `
+                                            <tr>
+                                                <td class="ps-5">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
+                                                        <span class="font-bold text-slate-900">${s.nom}</span>
+                                                    </div>
+                                                </td>
+                                                <td><div class="university-badge ${s.universite === 'UGB' ? 'badge-ugb' : 'badge-uad'}">${s.universite}</div></td>
+                                                <td class="text-center"><span class="badge bg-blue-600/10 text-black border border-slate-200 uppercase tracking-widest text-[10px] py-1 px-2 font-bold">${s.cumulPrêts}</span></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            `;
+                            break;
+                        case 'active-loans':
+                            titleEl.textContent = "Livres actuellement en Circulation";
+                            const [loansList, stList, bkList] = await Promise.all([ds.getLoans(), ds.getStudents(), ds.getBooks()]);
+                            const activeLoans = loansList.filter(e => !e.date_retour);
+
+                            content = `
+                                <table class="table mb-0">
+                                    <thead><tr><th class="ps-5">Étudiant (Emprunteur)</th><th>Titre de l'Ouvrage</th><th>Lieu du Prêt</th><th>Sortie le</th></tr></thead>
+                                    <tbody>
+                                        ${activeLoans.map(e => {
+                                const s = stList.find(st => st.id === e.idEtud) || { nom: 'Inconnu' };
+                                const o = bkList.find(ov => ov.id === e.idOuv) || { titre: 'Inconnu' };
+                                return `<tr><td class="ps-5 font-bold text-slate-900">${s.nom}</td><td>${o.titre}</td><td><div class="university-badge ${e.site === 'UGB' ? 'badge-ugb' : 'badge-uad'}">${e.site}</div></td><td class="font-mono text-xs">${e.date_emprunt}</td></tr>`;
+                            }).join('')}
+                                    </tbody>
+                                </table>
+                            `;
+                            break;
+                        case 'books-stats':
+                            titleEl.textContent = "Statistiques de Collection par Domaine";
+                            const books = await ds.getBooks();
+                            const domains = [...new Set(books.map(o => o.domaine))];
+                            content = `<div class="p-5 row g-4">`;
+                            domains.forEach(d => {
+                                const count = books.filter(o => o.domaine === d).length;
+                                content += `
+                                    <div class="col-md-4">
+                                        <div class="p-4 border border-slate-200 rounded-2xl bg-slate-50/50 shadow-sm transition-all hover:shadow-md">
+                                            <div class="text-xs text-slate-400 font-bold uppercase tracking-widest mb-1">${d}</div>
+                                            <div class="h3 font-bold text-slate-900 mb-0">${count} <span class="text-sm text-slate-400 font-medium">Ouvrages</span></div>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            content += `</div>`;
+                            break;
+                    }
+                    container.innerHTML = content;
+                    lucide.createIcons();
+                } catch (e) {
+                    console.error(e);
+                    container.innerHTML = `<div class="alert alert-danger m-4">Erreur de chargement: ${e.message}</div>`;
+                }
+            }
+
+            cards.forEach(card => {
+                card.addEventListener('click', function () {
+                    cards.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    renderResults(this.dataset.query);
+                });
+            });
+
+            renderResults('all-students');
+        });
+    </script>
+</body>
+
+</html>
