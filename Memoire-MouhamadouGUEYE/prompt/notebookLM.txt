@@ -1,4 +1,0 @@
-je m'appelle Mouhamadou ,un etudiant en Master 2 informatique specialise en Gestion de donnees et Genie logiciel  .
-je veux realiser un memoir pour creer un model VLM permettant d'analyser des images et predir les lieux potentiels qui peuvent etre contaminés par une parasite qui vie dans l'eau et qui est present dans la zone nord du Senegal.
-Ce parasite (comparable au parasite intestinal) contamine les populations qui se beignent dans ces cour d'eau (fleuves) mais le probleme en est que si une personne contaminee est soignee , elle sera recontaminee tres vite , donc le plus pertinent face a cette situation est de faire la prevention par rapport a ces zones à haute risque grace au model. 
- Mots Cles : U-Net , CLIP , VIT , RES-NET 

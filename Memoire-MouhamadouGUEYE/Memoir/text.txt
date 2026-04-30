@@ -1,1 +1,0 @@
-Conception d'un Modèle Vision-Langage Géospatial (VLM-Géo) pour la Cartographie Préventive et la Prédiction du Risque de Schistosomiase
